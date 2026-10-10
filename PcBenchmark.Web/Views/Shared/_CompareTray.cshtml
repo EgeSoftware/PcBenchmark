@@ -1,0 +1,10 @@
+@{ var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; }
+<aside class="compare-tray" data-compare-tray hidden aria-label="@L["ComparisonSelection"]"
+       data-culture="@culture" data-duplicate="@L["AlreadySelected"]" data-mixed="@L["SameKindOnly"]" data-full="@L["SelectionFull"]"
+       data-remove="@L["RemoveSelection"]" data-added="@L["SelectionAdded"]" data-removed="@L["SelectionRemoved"]">
+    <div class="container compare-tray-inner">
+        <div><strong>@L["ComparisonSelection"] <span data-compare-count>0 / 2</span></strong><p class="muted small mb-0" data-compare-message role="status" aria-live="polite"></p></div>
+        <ul class="compare-tray-items" data-compare-items></ul>
+        <button type="button" class="btn btn-primary" data-compare-go disabled>@L["Compare"] <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+    </div>
+</aside>

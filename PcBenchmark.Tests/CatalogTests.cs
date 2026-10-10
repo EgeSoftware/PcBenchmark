@@ -143,7 +143,7 @@ public sealed class CatalogTests
         Assert.Single(await development.IndexableAsync(default));
     }
 
-    private sealed class CatalogFixture(string environment) : WebApplicationFactory<Program>, IAsyncDisposable
+    internal sealed class CatalogFixture(string environment) : WebApplicationFactory<Program>, IAsyncDisposable
     {
         private readonly SqliteConnection connection = new("Data Source=:memory:");
         public static async Task<CatalogFixture> Create(string environment = "Development")

@@ -61,9 +61,7 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
             }
             var total = await rows.CountAsync(cancellationToken);
             var pageNumber = Math.Min(request.Page, Math.Max(1, (int)Math.Ceiling((double)total / request.PageSize)));
-            var ordered = request.Sort == "za"
-                ? rows.OrderByDescending(h => h.Brand.Name).ThenByDescending(h => h.Model).ThenByDescending(h => h.Id)
-                : rows.OrderBy(h => h.Brand.Name).ThenBy(h => h.Model).ThenBy(h => h.Id);
+            var ordered = OrderRows(rows, kind, request.Sort);
             var items = await ordered.Skip((pageNumber - 1) * request.PageSize).Take(request.PageSize)
                 .Select(h => new HardwareOption(h.Id, h.Slug, HardwareContent.DisplayName(h.Brand.Name, h.Model), h.Kind, null))
                 .ToListAsync(cancellationToken);
@@ -117,6 +115,33 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
         && !h.Benchmarks.Any(r => r.Source.Name == HardwareContent.DevelopmentOnlySource));
     private IQueryable<Hardware> VisibleHardware() => visibility.AllowDevelopmentSource
         ? db.Hardware.AsNoTracking().Where(h => h.IsPublished) : PublicHardware();
+    private IQueryable<Hardware> OrderRows(IQueryable<Hardware> rows, HardwareKind kind, string sort)
+    {
+        if (sort == "az") return rows.OrderBy(h => h.Model).ThenBy(h => h.Id);
+        if (sort == "za") return rows.OrderByDescending(h => h.Model).ThenByDescending(h => h.Id);
+        // The same eligible, latest observation supplies both ordering and card data.
+        var results = db.BenchmarkResults.AsNoTracking().Where(r => r.SourceId > 0 && r.Metric.HardwareKind == kind
+            && (r.ExternalReferenceId == null || (r.ExternalReference!.HardwareId == r.HardwareId && r.ExternalReference.SourceId == r.SourceId)));
+        var latestIds = results.GroupBy(r => r.HardwareId).Select(g => new { Id = g.Max(r => r.Id) });
+        var latest = from result in db.BenchmarkResults.AsNoTracking()
+                     join id in latestIds on result.Id equals id.Id select result;
+        // Group once and left join, instead of repeating a correlated TOP(1) for each sort field and product.
+        var scores = from hardware in rows
+                     join result in latest on hardware.Id equals result.HardwareId into matches
+                     from result in matches.DefaultIfEmpty()
+                     select new { Hardware = hardware, Value = (decimal?)result.Value, result.Rank, Samples = result.SampleCount };
+        var ordered = sort switch
+        {
+            "rank" => scores.OrderBy(x => x.Rank == null).ThenBy(x => x.Rank).ThenBy(x => x.Hardware.Id),
+            "samples" => scores.OrderByDescending(x => x.Samples).ThenBy(x => x.Hardware.Id),
+            "score-desc" when db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite" => scores.OrderByDescending(x => (double?)x.Value).ThenBy(x => x.Hardware.Id),
+            "score-asc" when db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite" => scores.OrderBy(x => x.Value == null).ThenBy(x => (double?)x.Value).ThenBy(x => x.Hardware.Id),
+            "score-desc" => scores.OrderByDescending(x => x.Value).ThenBy(x => x.Hardware.Id),
+            "score-asc" => scores.OrderBy(x => x.Value == null).ThenBy(x => x.Value).ThenBy(x => x.Hardware.Id),
+            _ => scores.OrderBy(x => x.Hardware.Model).ThenBy(x => x.Hardware.Id)
+        };
+        return ordered.Select(x => x.Hardware);
+    }
     private IQueryable<Hardware> FullQuery() => VisibleHardware().AsSplitQuery()
         .Include(h => h.Brand).Include(h => h.Manufacturer).Include(h => h.Translations)
         .Include(h => h.Cpu).Include(h => h.Gpu).Include(h => h.Ram).Include(h => h.Ssd).Include(h => h.Motherboard)
@@ -125,5 +150,5 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
         .Include(h => h.Benchmarks.Where(r => r.ExternalReferenceId == null
             || !db.BenchmarkResults.Any(newer => newer.ExternalReferenceId == r.ExternalReferenceId && newer.Id > r.Id))).ThenInclude(r => r.Metric)
         .Include(h => h.Benchmarks.Where(r => r.ExternalReferenceId == null
-            || !db.BenchmarkResults.Any(newer => newer.ExternalReferenceId == r.ExternalReferenceId && newer.Id > r.Id))).ThenInclude(r => r.ExternalReference);
+            || !db.BenchmarkResults.Any(newer => newer.ExternalReferenceId == r.ExternalReferenceId && newer.Id > r.Id))).ThenInclude(r => r.ExternalReference).ThenInclude(r => r!.PartNumbers);
 }

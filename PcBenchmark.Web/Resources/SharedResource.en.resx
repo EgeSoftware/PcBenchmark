@@ -68,7 +68,7 @@
 <data name="CatalogTitle" xml:space="preserve"><value>{0} hardware catalog | PcBenchmark</value></data>
 <data name="CatalogHeading" xml:space="preserve"><value>Explore {0} hardware</value></data>
 <data name="CatalogDescription" xml:space="preserve"><value>Search published hardware by brand or model name.</value></data>
-<data name="ViewDetails" xml:space="preserve"><value>View specifications</value></data>
+<data name="ViewDetails" xml:space="preserve"><value>View Details</value></data>
 <data name="CompareTitle" xml:space="preserve"><value>{0} comparison</value></data>
 <data name="CompareDescription" xml:space="preserve"><value>Select two components to explore their specifications and benchmark measurements taken under matching conditions.</value></data>
 <data name="VersusTitle" xml:space="preserve"><value>{0} vs {1} | PcBenchmark</value></data>
@@ -109,7 +109,7 @@
 <data name="Source" xml:space="preserve"><value>Source</value></data>
 <data name="Scenario" xml:space="preserve"><value>Scenario</value></data>
 <data name="Methodology" xml:space="preserve"><value>Methodology version</value></data>
-<data name="ViewSource" xml:space="preserve"><value>View source</value></data>
+<data name="ViewSource" xml:space="preserve"><value>View at Source</value></data>
 <data name="CompareWithOthers" xml:space="preserve"><value>Compare with other hardware</value></data>
 <data name="BuilderTitle" xml:space="preserve"><value>Plan your PC, one component at a time</value></data>
 <data name="BuilderDescription" xml:space="preserve"><value>Choose your core components and assemble a system plan. This initial interface does not calculate compatibility or bottlenecks yet.</value></data>
@@ -151,10 +151,41 @@
 <data name="PreviousPage" xml:space="preserve"><value>Previous</value></data>
 <data name="ScenarioNotSupplied" xml:space="preserve"><value>Test conditions are not supplied by the source CSV</value></data>
 <data name="Sort" xml:space="preserve"><value>Sort</value></data>
-<data name="SortAz" xml:space="preserve"><value>A–Z</value></data>
-<data name="SortZa" xml:space="preserve"><value>Z–A</value></data>
+<data name="SortAz" xml:space="preserve"><value>Model A–Z</value></data>
+<data name="SortZa" xml:space="preserve"><value>Model Z–A</value></data>
 <data name="SourceScore" xml:space="preserve"><value>Source score</value></data>
 <data name="TryCatalogFilters" xml:space="preserve"><value>Try a different search term or brand filter.</value></data>
 <data name="UnverifiedCsvAggregate" xml:space="preserve"><value>CSV aggregate score; methodology unverified</value></data>
 <data name="UserBenchmarkMetric" xml:space="preserve"><value>UserBenchmark {0} source score</value></data>
+<data name="ComparisonSelection" xml:space="preserve"><value>Comparison list</value></data>
+<data name="AlreadySelected" xml:space="preserve"><value>This product is already selected.</value></data>
+<data name="SameKindOnly" xml:space="preserve"><value>Select two products of the same hardware type.</value></data>
+<data name="SelectionFull" xml:space="preserve"><value>Select up to two products. Remove a product first.</value></data>
+<data name="RemoveSelection" xml:space="preserve"><value>Remove product</value></data>
+<data name="SelectionAdded" xml:space="preserve"><value>Product added to the comparison list.</value></data>
+<data name="SelectionRemoved" xml:space="preserve"><value>Product removed from the comparison list.</value></data>
+<data name="SearchLength" xml:space="preserve"><value>Enter 2–100 characters for a brand or model and select a result.</value></data>
+<data name="SearchLoading" xml:space="preserve"><value>Searching for products…</value></data>
+<data name="SearchError" xml:space="preserve"><value>Search could not be completed. Please try again.</value></data>
+<data name="SortScoreDesc" xml:space="preserve"><value>Source score: high to low</value></data>
+<data name="SortScoreAsc" xml:space="preserve"><value>Source score: low to high</value></data>
+<data name="SortRank" xml:space="preserve"><value>Source rank</value></data>
+<data name="SortSamples" xml:space="preserve"><value>Samples: high to low</value></data>
+<data name="SourceSortCaveat" xml:space="preserve"><value>Sorting uses the latest source observation. Scores from different sources or methodologies do not establish a performance advantage.</value></data>
+<data name="PairDescription" xml:space="preserve"><value>{0} vs {1}: review available specifications, source scores, ranks and sample counts side by side.</value></data>
+<data name="MissingData" xml:space="preserve"><value>No data available</value></data>
+<data name="ModelLabel" xml:space="preserve"><value>Model</value></data>
+<data name="HardwareType" xml:space="preserve"><value>Hardware type</value></data>
+<data name="PartNumberLabel" xml:space="preserve"><value>Part number</value></data>
+<data name="ChangeHardware" xml:space="preserve"><value>Change hardware</value></data>
+<data name="DifferentSpecifications" xml:space="preserve"><value>Different specifications with data available for both products are highlighted.</value></data>
+<data name="DifferentValue" xml:space="preserve"><value>Different value</value></data>
+<data name="UnverifiedComparisonCaveat" xml:space="preserve"><value>Unverified source scores are displayed separately. No winner or percentage performance advantage is calculated from these scores.</value></data>
+<data name="NoComparableMeasurements" xml:space="preserve"><value>No pair of verified, comparable measurements under matching conditions is available.</value></data>
+<data name="SourceRank" xml:space="preserve"><value>Source-specific rank</value></data>
+<data name="SourceRankCaveat" xml:space="preserve"><value>Rank belongs to the named source; ranks from different sources are not equivalent.</value></data>
+<data name="UnitLabel" xml:space="preserve"><value>Measurement unit</value></data>
+<data name="Comparability" xml:space="preserve"><value>Comparability</value></data>
+<data name="ComparableMeasurement" xml:space="preserve"><value>Verified measurement; comparable only under matching conditions</value></data>
+<data name="NotComparableMeasurement" xml:space="preserve"><value>Not comparable; verified conditions are missing</value></data>
 </root>

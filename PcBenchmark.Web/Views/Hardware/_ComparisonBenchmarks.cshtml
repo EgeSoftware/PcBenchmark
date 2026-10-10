@@ -1,0 +1,27 @@
+@model ComparisonColumn
+@{ var h = Model.Hardware; }
+<article class="panel h-100 comparison-measurements">
+    <h3 class="h5">@(h == null ? L["SelectHardware"] : HardwareContent.DisplayName(h))</h3>
+    @if (h == null || h.Benchmarks.Count == 0) { <p class="muted mb-0">@L["MissingData"]</p> }
+    else { foreach (var result in h.Benchmarks.OrderBy(b => b.Source.Name).ThenBy(b => b.Metric.Name))
+    {
+        var unverifiedCsv = result.Source.Name == HardwareContent.DevelopmentOnlySource;
+        <section class="comparison-measurement">
+            <h4 class="h6">@(unverifiedCsv ? L["UserBenchmarkMetric", Model.Kind.ToString().ToUpperInvariant()] : result.Metric.Name)</h4>
+            <p class="benchmark-value">@result.Value.ToString("N2") <small>@result.Metric.Unit</small></p>
+            <dl class="row small mb-0">
+                <dt class="col-5">@L["Source"]</dt><dd class="col-7">@result.Source.Name</dd>
+                <dt class="col-5">@L["SourceRank"]</dt><dd class="col-7">@(result.Rank?.ToString() ?? L["MissingData"])</dd>
+                <dt class="col-5">@L["Samples"]</dt><dd class="col-7">@(result.SampleCount?.ToString("N0") ?? L["MissingData"])</dd>
+                <dt class="col-5">@L["Measurement"]</dt><dd class="col-7">@(unverifiedCsv ? L["UnverifiedCsvAggregate"] : result.Metric.MeasurementType)</dd>
+                <dt class="col-5">@L["Scenario"]</dt><dd class="col-7">@(unverifiedCsv ? L["ScenarioNotSupplied"] : result.Scenario)</dd>
+                <dt class="col-5">@L["Methodology"]</dt><dd class="col-7">@(unverifiedCsv ? L["MethodologyNotSupplied"] : result.MethodologyVersion)</dd>
+                <dt class="col-5">@L["Measured"]</dt><dd class="col-7">@(result.MeasuredAt?.ToString("d") ?? L["MissingData"])</dd>
+                <dt class="col-5">@L["UnitLabel"]</dt><dd class="col-7">@(result.Metric.Unit ?? L["MissingData"])</dd>
+                <dt class="col-5">@L["Comparability"]</dt><dd class="col-7">@L[result.IsComparable && result.MeasuredAt != null && result.Metric.Unit != null ? "ComparableMeasurement" : "NotComparableMeasurement"]</dd>
+            </dl>
+            @if (Uri.TryCreate(result.ExternalReference?.SourceUrl ?? result.Source.ReferenceUrl, UriKind.Absolute, out var url) && url.Scheme == "https") { <a class="card-link" href="@url.AbsoluteUri" target="_blank" rel="noopener noreferrer">@L["ViewSource"]</a> }
+            <p class="muted small mb-0 mt-2">@L["SourceRankCaveat"]</p>
+        </section>
+    } }
+</article>

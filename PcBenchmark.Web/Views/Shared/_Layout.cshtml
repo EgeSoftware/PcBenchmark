@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/comparison.css" asp-append-version="true" />
     @if (seo?.StructuredData is not null)
     {
         <script type="application/ld+json" nonce="@nonce">@Html.Raw(seo.StructuredData)</script>
@@ -95,8 +96,11 @@
             <div class="footer-bottom"><span>© @DateTime.UtcNow.Year PcBenchmark</span><span><i class="bi bi-globe2" aria-hidden="true"></i> @L["MadeForHardware"]</span></div>
         </div>
     </footer>
+    <partial name="_CompareTray" />
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" defer></script>
     <script src="~/js/site.js" asp-append-version="true" defer></script>
+    <script src="~/js/comparison-state.js" asp-append-version="true" defer></script>
+    <script src="~/js/comparison.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

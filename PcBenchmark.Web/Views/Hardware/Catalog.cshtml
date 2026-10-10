@@ -5,10 +5,11 @@
     <label class="form-label" for="query">@L["FindHardware"]</label><div class="input-group"><input type="search" id="query" name="q" class="form-control" maxlength="100" value="@Model.Query" placeholder="@L["SearchPlaceholder"]" /><button class="btn btn-primary" type="submit">@L["Search"]</button></div>
     <div class="row g-3 mt-1">
         <div class="col-md-6"><label for="brand" class="form-label">@L["Brand"]</label><select id="brand" name="brandId" class="form-select"><option value="">@L["AllBrands"]</option>@foreach (var brand in Model.Catalog.Brands ?? []) { <option value="@brand.Id" selected="@(request.BrandId == brand.Id)">@brand.Name (@brand.Count)</option> }</select></div>
-        <div class="col-md-6"><label for="sort" class="form-label">@L["Sort"]</label><select id="sort" name="sort" class="form-select"><option value="az" selected="@(request.Sort == "az")">@L["SortAz"]</option><option value="za" selected="@(request.Sort == "za")">@L["SortZa"]</option></select></div>
+        <div class="col-md-6"><label for="sort" class="form-label">@L["Sort"]</label><select id="sort" name="sort" class="form-select">@foreach (var sort in new[] { ("az", "SortAz"), ("za", "SortZa"), ("score-desc", "SortScoreDesc"), ("score-asc", "SortScoreAsc"), ("rank", "SortRank"), ("samples", "SortSamples") }) { <option value="@sort.Item1" selected="@(request.Sort == sort.Item1)">@L[sort.Item2]</option> }</select></div>
     </div>
     <input type="hidden" name="pageSize" value="@Model.Catalog.PageSize" />
 </form>
+@if (Model.Kind is HardwareKind.Cpu or HardwareKind.Gpu) { <p class="muted small">@L["SourceSortCaveat"]</p> }
 <partial name="_CatalogNotice" model="Model.Catalog.Availability" />
 @if (Model.Catalog.Items.Count == 0)
 {
@@ -25,9 +26,13 @@ else
             {
                 <p class="small mb-1">@L["SourceScore"]: <strong>@benchmark.Value.ToString("N2")</strong> @benchmark.Unit</p>
                 <p class="muted small">@L["Rank"]: @(benchmark.Rank?.ToString() ?? L["NotAvailable"]) · @L["Samples"]: @(benchmark.Samples?.ToString("N0") ?? L["NotAvailable"])</p>
-                @if (Uri.TryCreate(benchmark.SourceUrl, UriKind.Absolute, out var sourceUrl) && sourceUrl.Scheme == "https") { <a href="@sourceUrl.AbsoluteUri" target="_blank" rel="noopener noreferrer" class="small">@benchmark.SourceName</a> }
+                <span class="muted small d-block">@benchmark.SourceName</span>
+                @if (Uri.TryCreate(benchmark.SourceUrl, UriKind.Absolute, out var sourceUrl) && sourceUrl.Scheme == "https") { <a href="@sourceUrl.AbsoluteUri" target="_blank" rel="noopener noreferrer" class="small">@L["ViewSource"]</a> }
             }
-            @if (Model.Kind is HardwareKind.Cpu or HardwareKind.Gpu) { <a asp-route="detail" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-slug="@item.Slug" class="card-link">@L["ViewDetails"] <i class="bi bi-arrow-right" aria-hidden="true"></i></a> }
+            @if (Model.Kind is HardwareKind.Cpu or HardwareKind.Gpu) {
+                <div class="hardware-card-actions"><a asp-route="detail" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-slug="@item.Slug" class="card-link">@L["ViewDetails"] <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <button type="button" class="btn btn-outline-secondary" data-compare-add data-id="@item.Id" data-slug="@item.Slug" data-name="@item.Name" data-kind="@kind" aria-pressed="false">@L["Compare"]</button></div>
+            }
             else { <a asp-route="builder" asp-route-culture="@culture" class="card-link">@L["OpenBuilder"]</a> }
         </article></div>
     }</div>

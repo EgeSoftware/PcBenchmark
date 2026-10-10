@@ -68,7 +68,7 @@
 <data name="CatalogTitle" xml:space="preserve"><value>{0} donanım kataloğu | PcBenchmark</value></data>
 <data name="CatalogHeading" xml:space="preserve"><value>{0} donanımlarını keşfet</value></data>
 <data name="CatalogDescription" xml:space="preserve"><value>Yayınlanmış donanımları marka veya model adına göre ara.</value></data>
-<data name="ViewDetails" xml:space="preserve"><value>Teknik özellikleri incele</value></data>
+<data name="ViewDetails" xml:space="preserve"><value>Detayları Gör</value></data>
 <data name="CompareTitle" xml:space="preserve"><value>{0} karşılaştırma</value></data>
 <data name="CompareDescription" xml:space="preserve"><value>İki donanımı seç; teknik özelliklerini ve aynı koşullarda ölçülmüş benchmark verilerini yan yana incele.</value></data>
 <data name="VersusTitle" xml:space="preserve"><value>{0} vs {1} | PcBenchmark</value></data>
@@ -109,7 +109,7 @@
 <data name="Source" xml:space="preserve"><value>Kaynak</value></data>
 <data name="Scenario" xml:space="preserve"><value>Senaryo</value></data>
 <data name="Methodology" xml:space="preserve"><value>Metodoloji sürümü</value></data>
-<data name="ViewSource" xml:space="preserve"><value>Kaynağı incele</value></data>
+<data name="ViewSource" xml:space="preserve"><value>Kaynakta İncele</value></data>
 <data name="CompareWithOthers" xml:space="preserve"><value>Diğer donanımlarla karşılaştır</value></data>
 <data name="BuilderTitle" xml:space="preserve"><value>Bilgisayarını adım adım planla</value></data>
 <data name="BuilderDescription" xml:space="preserve"><value>Temel bileşenlerini seç ve sistem planını oluştur. Bu başlangıç arayüzü henüz uyumluluk veya darboğaz hesaplamaz.</value></data>
@@ -151,10 +151,41 @@
 <data name="PreviousPage" xml:space="preserve"><value>Önceki</value></data>
 <data name="ScenarioNotSupplied" xml:space="preserve"><value>Kaynak CSV test koşullarını belirtmiyor</value></data>
 <data name="Sort" xml:space="preserve"><value>Sıralama</value></data>
-<data name="SortAz" xml:space="preserve"><value>A–Z</value></data>
-<data name="SortZa" xml:space="preserve"><value>Z–A</value></data>
+<data name="SortAz" xml:space="preserve"><value>Model A–Z</value></data>
+<data name="SortZa" xml:space="preserve"><value>Model Z–A</value></data>
 <data name="SourceScore" xml:space="preserve"><value>Kaynak puanı</value></data>
 <data name="TryCatalogFilters" xml:space="preserve"><value>Arama terimini veya marka filtresini değiştirin.</value></data>
 <data name="UnverifiedCsvAggregate" xml:space="preserve"><value>Metodolojisi doğrulanmamış CSV toplam puanı</value></data>
 <data name="UserBenchmarkMetric" xml:space="preserve"><value>UserBenchmark {0} kaynak puanı</value></data>
+<data name="ComparisonSelection" xml:space="preserve"><value>Karşılaştırma listesi</value></data>
+<data name="AlreadySelected" xml:space="preserve"><value>Bu ürün zaten seçildi.</value></data>
+<data name="SameKindOnly" xml:space="preserve"><value>Yalnızca aynı türde iki ürün seçebilirsiniz.</value></data>
+<data name="SelectionFull" xml:space="preserve"><value>En fazla iki ürün seçebilirsiniz. Önce bir ürünü çıkarın.</value></data>
+<data name="RemoveSelection" xml:space="preserve"><value>Ürünü çıkar</value></data>
+<data name="SelectionAdded" xml:space="preserve"><value>Ürün karşılaştırma listesine eklendi.</value></data>
+<data name="SelectionRemoved" xml:space="preserve"><value>Ürün karşılaştırma listesinden çıkarıldı.</value></data>
+<data name="SearchLength" xml:space="preserve"><value>Marka veya model için 2–100 karakter yazın ve sonuçlardan seçim yapın.</value></data>
+<data name="SearchLoading" xml:space="preserve"><value>Ürünler aranıyor…</value></data>
+<data name="SearchError" xml:space="preserve"><value>Arama tamamlanamadı. Lütfen tekrar deneyin.</value></data>
+<data name="SortScoreDesc" xml:space="preserve"><value>Kaynak puanı: yüksekten düşüğe</value></data>
+<data name="SortScoreAsc" xml:space="preserve"><value>Kaynak puanı: düşükten yükseğe</value></data>
+<data name="SortRank" xml:space="preserve"><value>Kaynak sıralaması</value></data>
+<data name="SortSamples" xml:space="preserve"><value>Örneklem sayısı: yüksekten düşüğe</value></data>
+<data name="SourceSortCaveat" xml:space="preserve"><value>Sıralama, en son kaynak kaydındaki değere dayanır. Farklı kaynak veya metodolojilerin puanları kesin performans üstünlüğü ifade etmez.</value></data>
+<data name="PairDescription" xml:space="preserve"><value>{0} ve {1}: mevcut teknik özellikleri, kaynak puanlarını, sıralamayı ve örneklem sayılarını yan yana inceleyin.</value></data>
+<data name="MissingData" xml:space="preserve"><value>Veri bulunmuyor</value></data>
+<data name="ModelLabel" xml:space="preserve"><value>Model</value></data>
+<data name="HardwareType" xml:space="preserve"><value>Donanım türü</value></data>
+<data name="PartNumberLabel" xml:space="preserve"><value>Parça numarası</value></data>
+<data name="ChangeHardware" xml:space="preserve"><value>Donanımı değiştir</value></data>
+<data name="DifferentSpecifications" xml:space="preserve"><value>Her iki üründe verisi bulunan farklı teknik özellikler vurgulanır.</value></data>
+<data name="DifferentValue" xml:space="preserve"><value>Farklı değer</value></data>
+<data name="UnverifiedComparisonCaveat" xml:space="preserve"><value>Doğrulanmamış kaynak puanları ayrı gösterilir. Bu puanlardan kazanan veya yüzdesel performans üstünlüğü hesaplanmaz.</value></data>
+<data name="NoComparableMeasurements" xml:space="preserve"><value>Aynı koşullarda doğrulanmış karşılaştırılabilir ölçüm çifti bulunmuyor.</value></data>
+<data name="SourceRank" xml:space="preserve"><value>Kaynağa özel sıra</value></data>
+<data name="SourceRankCaveat" xml:space="preserve"><value>Rank yalnızca belirtilen kaynağın sıralamasıdır; farklı kaynakların sıralamaları eşdeğer değildir.</value></data>
+<data name="UnitLabel" xml:space="preserve"><value>Ölçüm birimi</value></data>
+<data name="Comparability" xml:space="preserve"><value>Karşılaştırılabilirlik</value></data>
+<data name="ComparableMeasurement" xml:space="preserve"><value>Doğrulanmış ölçüm; yalnızca aynı koşullarda karşılaştırılabilir</value></data>
+<data name="NotComparableMeasurement" xml:space="preserve"><value>Karşılaştırılamaz; doğrulanmış koşullar eksik</value></data>
 </root>

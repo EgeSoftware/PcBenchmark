@@ -22,6 +22,56 @@ namespace PcBenchmark.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("PcBenchmark.Core.Models.BenchmarkImportBatch", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("ChangedRows")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Delimiter")
+                        .IsRequired()
+                        .HasMaxLength(1)
+                        .HasColumnType("nvarchar(1)");
+
+                    b.Property<string>("EncodingName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<string>("FileSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("FirstLine")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ImportedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("LastLine")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceId", "FileSha256");
+
+                    b.ToTable("BenchmarkImportBatches");
+                });
+
             modelBuilder.Entity("PcBenchmark.Core.Models.BenchmarkMetric", b =>
                 {
                     b.Property<int>("Id")
@@ -54,7 +104,6 @@ namespace PcBenchmark.Infrastructure.Migrations
                         .HasColumnType("nvarchar(160)");
 
                     b.Property<string>("Unit")
-                        .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
@@ -74,10 +123,21 @@ namespace PcBenchmark.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long?>("ExternalReferenceId")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("HardwareId")
                         .HasColumnType("int");
 
-                    b.Property<DateTimeOffset>("MeasuredAt")
+                    b.Property<long?>("ImportBatchId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsComparable")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTimeOffset?>("MeasuredAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("MethodologyVersion")
@@ -88,7 +148,13 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.Property<int>("MetricId")
                         .HasColumnType("int");
 
-                    b.Property<int>("SampleCount")
+                    b.Property<DateTimeOffset?>("ObservedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("Rank")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SampleCount")
                         .HasColumnType("int");
 
                     b.Property<string>("Scenario")
@@ -108,16 +174,23 @@ namespace PcBenchmark.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ImportBatchId");
+
                     b.HasIndex("MetricId");
 
                     b.HasIndex("SourceId");
 
+                    b.HasIndex("ExternalReferenceId", "ImportBatchId")
+                        .IsUnique()
+                        .HasFilter("[ExternalReferenceId] IS NOT NULL AND [ImportBatchId] IS NOT NULL");
+
                     b.HasIndex("HardwareId", "SourceId", "MetricId", "Scenario", "MethodologyVersion", "MeasuredAt")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[MeasuredAt] IS NOT NULL");
 
                     b.ToTable("BenchmarkResults", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Benchmark_ValidMeasurement", "[Value] >= 0 AND [SampleCount] > 0");
+                            t.HasCheckConstraint("CK_Benchmark_ValidMeasurement", "[Value] >= 0 AND ([SampleCount] IS NULL OR [SampleCount] > 0) AND ([Rank] IS NULL OR [Rank] > 0)");
                         });
                 });
 
@@ -247,7 +320,7 @@ namespace PcBenchmark.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<int>("ManufacturerId")
+                    b.Property<int?>("ManufacturerId")
                         .HasColumnType("int");
 
                     b.Property<string>("Model")
@@ -275,6 +348,100 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.HasIndex("Kind", "IsPublished", "Model");
 
                     b.ToTable("Hardware");
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.HardwareExternalReference", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("FirstSeenAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("HardwareId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IdentityKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("LastFingerprint")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("LastSeenAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NormalizedBrand")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NormalizedModel")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("ProviderProductId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HardwareId");
+
+                    b.HasIndex("SourceId", "IdentityKey")
+                        .IsUnique();
+
+                    b.HasIndex("SourceId", "ProviderProductId");
+
+                    b.ToTable("HardwareExternalReferences");
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.HardwarePartNumber", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ExternalReferenceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NormalizedValue")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedValue");
+
+                    b.HasIndex("ExternalReferenceId", "NormalizedValue")
+                        .IsUnique();
+
+                    b.ToTable("HardwarePartNumbers");
                 });
 
             modelBuilder.Entity("PcBenchmark.Core.Models.HardwareTranslation", b =>
@@ -430,13 +597,34 @@ namespace PcBenchmark.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PcBenchmark.Core.Models.BenchmarkImportBatch", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.BenchmarkSource", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Source");
+                });
+
             modelBuilder.Entity("PcBenchmark.Core.Models.BenchmarkResult", b =>
                 {
+                    b.HasOne("PcBenchmark.Core.Models.HardwareExternalReference", "ExternalReference")
+                        .WithMany()
+                        .HasForeignKey("ExternalReferenceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("PcBenchmark.Core.Models.Hardware", null)
                         .WithMany("Benchmarks")
                         .HasForeignKey("HardwareId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("PcBenchmark.Core.Models.BenchmarkImportBatch", "ImportBatch")
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("PcBenchmark.Core.Models.BenchmarkMetric", "Metric")
                         .WithMany()
@@ -449,6 +637,10 @@ namespace PcBenchmark.Infrastructure.Migrations
                         .HasForeignKey("SourceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ExternalReference");
+
+                    b.Navigation("ImportBatch");
 
                     b.Navigation("Metric");
 
@@ -484,12 +676,41 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.HasOne("PcBenchmark.Core.Models.Manufacturer", "Manufacturer")
                         .WithMany()
                         .HasForeignKey("ManufacturerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Brand");
 
                     b.Navigation("Manufacturer");
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.HardwareExternalReference", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.Hardware", "Hardware")
+                        .WithMany()
+                        .HasForeignKey("HardwareId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PcBenchmark.Core.Models.BenchmarkSource", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hardware");
+
+                    b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.HardwarePartNumber", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.HardwareExternalReference", "ExternalReference")
+                        .WithMany("PartNumbers")
+                        .HasForeignKey("ExternalReferenceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ExternalReference");
                 });
 
             modelBuilder.Entity("PcBenchmark.Core.Models.HardwareTranslation", b =>
@@ -562,6 +783,11 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.Navigation("Ssd");
 
                     b.Navigation("Translations");
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.HardwareExternalReference", b =>
+                {
+                    b.Navigation("PartNumbers");
                 });
 #pragma warning restore 612, 618
         }

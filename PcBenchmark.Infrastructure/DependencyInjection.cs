@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using PcBenchmark.Core.Services;
 using PcBenchmark.Infrastructure.Data;
 using PcBenchmark.Infrastructure.Services;
+using PcBenchmark.Infrastructure.Import;
 
 namespace PcBenchmark.Infrastructure;
 
@@ -13,6 +15,7 @@ public static class DependencyInjection
     {
         var connection = configuration.GetConnectionString("PcBenchmark");
         services.AddMemoryCache();
+        services.AddSingleton(sp => new CatalogVisibilityPolicy(sp.GetService<IHostEnvironment>()?.IsDevelopment() == true));
         services.AddDbContext<PcBenchmarkDbContext>(o =>
         {
             if (string.IsNullOrWhiteSpace(connection)) o.UseSqlServer();
@@ -21,6 +24,7 @@ public static class DependencyInjection
         if (string.IsNullOrWhiteSpace(connection)) services.AddScoped<IHardwareCatalog, EmptyHardwareCatalog>();
         else services.AddScoped<IHardwareCatalog, HardwareCatalog>();
         services.AddScoped<IBenchmarkImportService, BenchmarkImportService>();
+        services.AddScoped<IHardwareCsvImportService, HardwareCsvImportService>();
         services.AddScoped<ICompatibilityService, PlannedCompatibilityService>();
         return services;
     }

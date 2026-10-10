@@ -12,6 +12,8 @@ public sealed class EmptyHardwareCatalog : IHardwareCatalog
 {
     public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, CancellationToken cancellationToken)
     { cancellationToken.ThrowIfCancellationRequested(); return Task.FromResult(new CatalogPage(CatalogAvailability.NotConfigured, [])); }
+    public Task<CatalogPage> SearchPageAsync(HardwareKind kind, CatalogQuery query, CancellationToken cancellationToken)
+    { cancellationToken.ThrowIfCancellationRequested(); var q = query.Normalize(); return Task.FromResult(new CatalogPage(CatalogAvailability.NotConfigured, [], 0, q.Page, q.PageSize)); }
     public Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken)
     { cancellationToken.ThrowIfCancellationRequested(); return Task.FromResult<Hardware?>(null); }
     public Task<IReadOnlyList<ComparisonLink>> PopularAsync(CancellationToken cancellationToken)
@@ -20,24 +22,65 @@ public sealed class EmptyHardwareCatalog : IHardwareCatalog
     { cancellationToken.ThrowIfCancellationRequested(); return Task.FromResult<IReadOnlyList<Hardware>>([]); }
 }
 
-public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache, ILogger<HardwareCatalog> logger) : IHardwareCatalog
+public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache, ILogger<HardwareCatalog> logger,
+    CatalogVisibilityPolicy? policy = null) : IHardwareCatalog
 {
-    public async Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, CancellationToken cancellationToken)
+    private readonly CatalogVisibilityPolicy visibility = policy ?? new();
+    public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, CancellationToken cancellationToken) =>
+        SearchPageAsync(kind, new(query, PageSize: 100), cancellationToken);
+
+    public async Task<CatalogPage> SearchPageAsync(HardwareKind kind, CatalogQuery query, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var term = query?.Trim();
-        if (term?.Length > 100) term = term[..100];
+        var request = query.Normalize();
+        var term = request.Search;
         // Cache bounded category lists only; user-generated search terms do not grow the cache.
-        var key = $"catalog:{kind}";
-        if (string.IsNullOrEmpty(term) && cache.TryGetValue<CatalogPage>(key, out var cached) && cached is not null) return cached;
+        var key = $"catalog:{kind}:{visibility.CacheScope}";
+        var cacheable = term == null && request is { Page: 1, PageSize: 100, BrandId: null, Sort: "az" };
+        if (cacheable && cache.TryGetValue<CatalogPage>(key, out var cached) && cached is not null) return cached;
         try
         {
-            var rows = db.Hardware.AsNoTracking().Where(h => h.IsPublished && h.Kind == kind);
-            if (!string.IsNullOrEmpty(term)) rows = rows.Where(h => h.Model.Contains(term) || h.Brand.Name.Contains(term));
-            var items = await rows.OrderBy(h => h.Brand.Name).ThenBy(h => h.Model).Take(100)
-                .Select(h => new HardwareOption(h.Id, h.Slug, h.Brand.Name + " " + h.Model, h.Kind)).ToListAsync(cancellationToken);
-            var page = new CatalogPage(CatalogAvailability.Available, items);
-            if (string.IsNullOrEmpty(term)) cache.Set(key, page, TimeSpan.FromMinutes(2));
+            var category = VisibleHardware().Where(h => h.Kind == kind);
+            var brands = await category.GroupBy(h => new { h.BrandId, h.Brand.Name }).OrderBy(g => g.Key.Name)
+                .Select(g => new CatalogBrand(g.Key.BrandId, g.Key.Name, g.Count())).ToListAsync(cancellationToken);
+            var rows = category;
+            if (request.BrandId is { } brandId) rows = rows.Where(h => h.BrandId == brandId);
+            if (term != null)
+            {
+                var partTerm = PcBenchmark.Infrastructure.Import.HardwareNormalization.PartKey(term);
+                if (db.Database.IsSqlServer())
+                    rows = rows.Where(h => EF.Functions.Collate(h.Model, "Latin1_General_100_CI_AS").Contains(term)
+                        || EF.Functions.Collate(h.Brand.Name, "Latin1_General_100_CI_AS").Contains(term)
+                        || (partTerm.Length > 0 && db.HardwarePartNumbers.Any(p => p.ExternalReference.HardwareId == h.Id && p.NormalizedValue.Contains(partTerm))));
+                else
+                {
+                    var lower = term.ToLowerInvariant();
+                    rows = rows.Where(h => h.Model.ToLower().Contains(lower) || h.Brand.Name.ToLower().Contains(lower)
+                        || (partTerm.Length > 0 && db.HardwarePartNumbers.Any(p => p.ExternalReference.HardwareId == h.Id && p.NormalizedValue.Contains(partTerm))));
+                }
+            }
+            var total = await rows.CountAsync(cancellationToken);
+            var pageNumber = Math.Min(request.Page, Math.Max(1, (int)Math.Ceiling((double)total / request.PageSize)));
+            var ordered = request.Sort == "za"
+                ? rows.OrderByDescending(h => h.Brand.Name).ThenByDescending(h => h.Model).ThenByDescending(h => h.Id)
+                : rows.OrderBy(h => h.Brand.Name).ThenBy(h => h.Model).ThenBy(h => h.Id);
+            var items = await ordered.Skip((pageNumber - 1) * request.PageSize).Take(request.PageSize)
+                .Select(h => new HardwareOption(h.Id, h.Slug, HardwareContent.DisplayName(h.Brand.Name, h.Model), h.Kind, null))
+                .ToListAsync(cancellationToken);
+            if (items.Count > 0)
+            {
+                var ids = items.Select(h => h.Id).ToArray();
+                var measurements = db.BenchmarkResults.AsNoTracking().Where(r => ids.Contains(r.HardwareId)
+                    && r.SourceId > 0 && r.Metric.HardwareKind == kind
+                    && (r.ExternalReferenceId == null || (r.ExternalReference!.HardwareId == r.HardwareId && r.ExternalReference.SourceId == r.SourceId)));
+                var summaries = await measurements.Where(r => !measurements.Any(newer => newer.HardwareId == r.HardwareId && newer.Id > r.Id))
+                    .Select(r => new { r.HardwareId, Benchmark = new CatalogBenchmark(r.Value, r.Rank, r.SampleCount,
+                        r.Source.Name, r.ExternalReference != null ? r.ExternalReference.SourceUrl : r.Source.ReferenceUrl, r.Metric.Unit) })
+                    .ToDictionaryAsync(r => r.HardwareId, r => r.Benchmark, cancellationToken);
+                items = items.Select(h => h with { Benchmark = summaries.GetValueOrDefault(h.Id) }).ToList();
+            }
+            var page = new CatalogPage(CatalogAvailability.Available, items, total, pageNumber, request.PageSize, brands);
+            if (cacheable) cache.Set(key, page, TimeSpan.FromMinutes(2));
             return page;
         }
         catch (SqlException ex) { logger.LogError(ex, "Hardware catalog query failed for {Kind}", kind); return new(CatalogAvailability.Unavailable, []); }
@@ -48,8 +91,10 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
     {
         try
         {
+            var visibleIds = VisibleHardware().Select(h => h.Id);
             return await db.PopularComparisons.AsNoTracking()
                 .Where(p => p.IsPublished && p.Left.IsPublished && p.Right.IsPublished && p.Left.Kind == p.Right.Kind
+                    && visibleIds.Contains(p.LeftHardwareId) && visibleIds.Contains(p.RightHardwareId)
                     && (p.Left.Kind == HardwareKind.Cpu || p.Left.Kind == HardwareKind.Gpu)
                     && p.Left.Benchmarks.Any() && p.Right.Benchmarks.Any())
                 .OrderBy(p => p.SortOrder).Take(6)
@@ -59,7 +104,7 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
         catch (SqlException ex) { logger.LogError(ex, "Popular comparison query failed"); return []; }
     }
     public async Task<IReadOnlyList<Hardware>> IndexableAsync(CancellationToken cancellationToken) =>
-        await db.Hardware.AsNoTracking().Where(h => h.IsPublished && (h.Kind == HardwareKind.Cpu || h.Kind == HardwareKind.Gpu)
+        await PublicHardware().Where(h => (h.Kind == HardwareKind.Cpu || h.Kind == HardwareKind.Gpu)
             && (h.Benchmarks.Any() || (h.Cpu != null && (h.Cpu.Cores != null || h.Cpu.Threads != null || h.Cpu.BaseClockGhz != null
                 || h.Cpu.BoostClockGhz != null || h.Cpu.PowerWatts != null || !string.IsNullOrWhiteSpace(h.Cpu.Socket)))
                 || (h.Gpu != null && (h.Gpu.VramGb != null || h.Gpu.MemoryBusBits != null || h.Gpu.PowerWatts != null
@@ -67,9 +112,18 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
             .OrderBy(h => h.Id).Take(24998)
             .Select(h => new Hardware { Id = h.Id, Slug = h.Slug, Model = h.Model, Kind = h.Kind, UpdatedAt = h.UpdatedAt })
             .ToListAsync(cancellationToken);
-    private IQueryable<Hardware> FullQuery() => db.Hardware.AsNoTracking().AsSplitQuery()
+    private IQueryable<Hardware> PublicHardware() => db.Hardware.AsNoTracking().Where(h => h.IsPublished
+        && !db.HardwareExternalReferences.Any(r => r.HardwareId == h.Id && r.Source.Name == HardwareContent.DevelopmentOnlySource)
+        && !h.Benchmarks.Any(r => r.Source.Name == HardwareContent.DevelopmentOnlySource));
+    private IQueryable<Hardware> VisibleHardware() => visibility.AllowDevelopmentSource
+        ? db.Hardware.AsNoTracking().Where(h => h.IsPublished) : PublicHardware();
+    private IQueryable<Hardware> FullQuery() => VisibleHardware().AsSplitQuery()
         .Include(h => h.Brand).Include(h => h.Manufacturer).Include(h => h.Translations)
         .Include(h => h.Cpu).Include(h => h.Gpu).Include(h => h.Ram).Include(h => h.Ssd).Include(h => h.Motherboard)
-        .Include(h => h.Benchmarks).ThenInclude(r => r.Source)
-        .Include(h => h.Benchmarks).ThenInclude(r => r.Metric);
+        .Include(h => h.Benchmarks.Where(r => r.ExternalReferenceId == null
+            || !db.BenchmarkResults.Any(newer => newer.ExternalReferenceId == r.ExternalReferenceId && newer.Id > r.Id))).ThenInclude(r => r.Source)
+        .Include(h => h.Benchmarks.Where(r => r.ExternalReferenceId == null
+            || !db.BenchmarkResults.Any(newer => newer.ExternalReferenceId == r.ExternalReferenceId && newer.Id > r.Id))).ThenInclude(r => r.Metric)
+        .Include(h => h.Benchmarks.Where(r => r.ExternalReferenceId == null
+            || !db.BenchmarkResults.Any(newer => newer.ExternalReferenceId == r.ExternalReferenceId && newer.Id > r.Id))).ThenInclude(r => r.ExternalReference);
 }

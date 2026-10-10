@@ -137,4 +137,24 @@
 <data name="RequestId" xml:space="preserve"><value>Request ID</value></data>
 <data name="LanguageTr" xml:space="preserve"><value>Türkçe</value></data>
 <data name="LanguageEn" xml:space="preserve"><value>English</value></data>
+<data name="Observed" xml:space="preserve"><value>Source observed at</value></data>
+<data name="Rank" xml:space="preserve"><value>Source rank</value></data>
+<data name="AllBrands" xml:space="preserve"><value>All brands</value></data>
+<data name="Brand" xml:space="preserve"><value>Brand</value></data>
+<data name="CatalogPageNumber" xml:space="preserve"><value>Page {0} of {1}</value></data>
+<data name="CatalogResultCount" xml:space="preserve"><value>{0} hardware items found</value></data>
+<data name="InvalidCatalogFilters" xml:space="preserve"><value>Invalid catalog filter or pagination value.</value></data>
+<data name="MethodologyNotSupplied" xml:space="preserve"><value>Methodology version is not supplied by the source CSV</value></data>
+<data name="NextPage" xml:space="preserve"><value>Next</value></data>
+<data name="NoCatalogResults" xml:space="preserve"><value>No hardware matches your search</value></data>
+<data name="Pagination" xml:space="preserve"><value>Catalog pages</value></data>
+<data name="PreviousPage" xml:space="preserve"><value>Previous</value></data>
+<data name="ScenarioNotSupplied" xml:space="preserve"><value>Test conditions are not supplied by the source CSV</value></data>
+<data name="Sort" xml:space="preserve"><value>Sort</value></data>
+<data name="SortAz" xml:space="preserve"><value>A–Z</value></data>
+<data name="SortZa" xml:space="preserve"><value>Z–A</value></data>
+<data name="SourceScore" xml:space="preserve"><value>Source score</value></data>
+<data name="TryCatalogFilters" xml:space="preserve"><value>Try a different search term or brand filter.</value></data>
+<data name="UnverifiedCsvAggregate" xml:space="preserve"><value>CSV aggregate score; methodology unverified</value></data>
+<data name="UserBenchmarkMetric" xml:space="preserve"><value>UserBenchmark {0} source score</value></data>
 </root>

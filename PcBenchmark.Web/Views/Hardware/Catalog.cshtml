@@ -1,18 +1,42 @@
 @model CatalogView
-@{ var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; var kind = Model.Kind.ToString().ToLowerInvariant(); }
+@{ var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; var kind = Model.Kind.ToString().ToLowerInvariant(); var request = Model.Request ?? new CatalogQuery(Model.Query); }
 <section class="page-heading"><span class="section-kicker">@L["HardwareCatalog"]</span><h1>@L["CatalogHeading", kind.ToUpperInvariant()]</h1><p class="muted">@L["CatalogDescription"]</p></section>
 <form asp-route="catalog" asp-route-culture="@culture" asp-route-kind="@kind" method="get" class="panel mb-4" data-loading-form>
     <label class="form-label" for="query">@L["FindHardware"]</label><div class="input-group"><input type="search" id="query" name="q" class="form-control" maxlength="100" value="@Model.Query" placeholder="@L["SearchPlaceholder"]" /><button class="btn btn-primary" type="submit">@L["Search"]</button></div>
+    <div class="row g-3 mt-1">
+        <div class="col-md-6"><label for="brand" class="form-label">@L["Brand"]</label><select id="brand" name="brandId" class="form-select"><option value="">@L["AllBrands"]</option>@foreach (var brand in Model.Catalog.Brands ?? []) { <option value="@brand.Id" selected="@(request.BrandId == brand.Id)">@brand.Name (@brand.Count)</option> }</select></div>
+        <div class="col-md-6"><label for="sort" class="form-label">@L["Sort"]</label><select id="sort" name="sort" class="form-select"><option value="az" selected="@(request.Sort == "az")">@L["SortAz"]</option><option value="za" selected="@(request.Sort == "za")">@L["SortZa"]</option></select></div>
+    </div>
+    <input type="hidden" name="pageSize" value="@Model.Catalog.PageSize" />
 </form>
 <partial name="_CatalogNotice" model="Model.Catalog.Availability" />
-@if (Model.Catalog.Items.Count == 0) { <partial name="_EmptyState" /> }
+@if (Model.Catalog.Items.Count == 0)
+{
+    @if (Model.Catalog.Availability == CatalogAvailability.Available) { <div class="panel mb-5"><h2 class="h5">@L["NoCatalogResults"]</h2><p class="muted mb-0">@L["TryCatalogFilters"]</p></div> }
+    else { <partial name="_EmptyState" /> }
+}
 else
 {
+    <p class="muted small">@L["CatalogResultCount", Math.Max(Model.Catalog.TotalCount, Model.Catalog.Items.Count)]</p>
     <div class="row g-3 mb-5">@foreach (var item in Model.Catalog.Items)
     {
         <div class="col-sm-6 col-lg-4"><article class="panel hardware-card"><span class="category-icon"><i class="bi @(Model.Kind == HardwareKind.Cpu ? "bi-cpu" : Model.Kind == HardwareKind.Gpu ? "bi-gpu-card" : Model.Kind == HardwareKind.Ram ? "bi-memory" : "bi-device-ssd")" aria-hidden="true"></i></span><h2 class="h5 mt-3">@item.Name</h2>
+            @if (item.Benchmark is { } benchmark)
+            {
+                <p class="small mb-1">@L["SourceScore"]: <strong>@benchmark.Value.ToString("N2")</strong> @benchmark.Unit</p>
+                <p class="muted small">@L["Rank"]: @(benchmark.Rank?.ToString() ?? L["NotAvailable"]) · @L["Samples"]: @(benchmark.Samples?.ToString("N0") ?? L["NotAvailable"])</p>
+                @if (Uri.TryCreate(benchmark.SourceUrl, UriKind.Absolute, out var sourceUrl) && sourceUrl.Scheme == "https") { <a href="@sourceUrl.AbsoluteUri" target="_blank" rel="noopener noreferrer" class="small">@benchmark.SourceName</a> }
+            }
             @if (Model.Kind is HardwareKind.Cpu or HardwareKind.Gpu) { <a asp-route="detail" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-slug="@item.Slug" class="card-link">@L["ViewDetails"] <i class="bi bi-arrow-right" aria-hidden="true"></i></a> }
             else { <a asp-route="builder" asp-route-culture="@culture" class="card-link">@L["OpenBuilder"]</a> }
         </article></div>
     }</div>
+    @if (Model.Catalog.TotalPages > 1)
+    {
+        <nav aria-label="@L["Pagination"]" class="d-flex align-items-center justify-content-between mb-5">
+            @if (Model.Catalog.Page > 1) { <a class="btn btn-outline-secondary" asp-route="catalog" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-q="@request.Search" asp-route-brandId="@request.BrandId" asp-route-sort="@request.Sort" asp-route-pageSize="@Model.Catalog.PageSize" asp-route-page="@(Model.Catalog.Page - 1)">@L["PreviousPage"]</a> } else { <span></span> }
+            <span class="muted small" aria-live="polite">@L["CatalogPageNumber", Model.Catalog.Page, Model.Catalog.TotalPages]</span>
+            @if (Model.Catalog.Page < Model.Catalog.TotalPages) { <a class="btn btn-outline-secondary" asp-route="catalog" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-q="@request.Search" asp-route-brandId="@request.BrandId" asp-route-sort="@request.Sort" asp-route-pageSize="@Model.Catalog.PageSize" asp-route-page="@(Model.Catalog.Page + 1)">@L["NextPage"]</a> } else { <span></span> }
+        </nav>
+    }
 }

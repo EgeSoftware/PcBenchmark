@@ -137,4 +137,24 @@
 <data name="RequestId" xml:space="preserve"><value>İstek kimliği</value></data>
 <data name="LanguageTr" xml:space="preserve"><value>Türkçe</value></data>
 <data name="LanguageEn" xml:space="preserve"><value>English</value></data>
+<data name="Observed" xml:space="preserve"><value>Kaynak gözlem tarihi</value></data>
+<data name="Rank" xml:space="preserve"><value>Kaynak sıralaması</value></data>
+<data name="AllBrands" xml:space="preserve"><value>Tüm markalar</value></data>
+<data name="Brand" xml:space="preserve"><value>Marka</value></data>
+<data name="CatalogPageNumber" xml:space="preserve"><value>Sayfa {0} / {1}</value></data>
+<data name="CatalogResultCount" xml:space="preserve"><value>{0} donanım bulundu</value></data>
+<data name="InvalidCatalogFilters" xml:space="preserve"><value>Geçersiz katalog filtresi veya sayfalama değeri.</value></data>
+<data name="MethodologyNotSupplied" xml:space="preserve"><value>Kaynak CSV metodoloji sürümünü belirtmiyor</value></data>
+<data name="NextPage" xml:space="preserve"><value>Sonraki</value></data>
+<data name="NoCatalogResults" xml:space="preserve"><value>Aramanızla eşleşen donanım bulunamadı</value></data>
+<data name="Pagination" xml:space="preserve"><value>Katalog sayfaları</value></data>
+<data name="PreviousPage" xml:space="preserve"><value>Önceki</value></data>
+<data name="ScenarioNotSupplied" xml:space="preserve"><value>Kaynak CSV test koşullarını belirtmiyor</value></data>
+<data name="Sort" xml:space="preserve"><value>Sıralama</value></data>
+<data name="SortAz" xml:space="preserve"><value>A–Z</value></data>
+<data name="SortZa" xml:space="preserve"><value>Z–A</value></data>
+<data name="SourceScore" xml:space="preserve"><value>Kaynak puanı</value></data>
+<data name="TryCatalogFilters" xml:space="preserve"><value>Arama terimini veya marka filtresini değiştirin.</value></data>
+<data name="UnverifiedCsvAggregate" xml:space="preserve"><value>Metodolojisi doğrulanmamış CSV toplam puanı</value></data>
+<data name="UserBenchmarkMetric" xml:space="preserve"><value>UserBenchmark {0} kaynak puanı</value></data>
 </root>

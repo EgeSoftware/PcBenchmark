@@ -399,3 +399,15 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# PcBenchmark - Temporary SQL connection tests
+/outputs/sql-readonly-probe/
+/outputs/SqlServer-SaltOkunur-Test.md
+
+# PcBenchmark - Sensitive local configuration
+.env
+.env.*
+**/secrets.json
+
+# PcBenchmark - Temporary outputs
+/outputs/*.zip

@@ -14,10 +14,16 @@ internal static class ImportConsole
     internal static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
     public static async Task<int> RunAsync(string[] args)
     {
+        if (args.Contains("--cpu-spec-dry-run"))
+        {
+            if (args[0] != "--cpu-spec-dry-run") { Console.Error.WriteLine("--cpu-spec-dry-run must be the first argument and cannot be combined with CSV import."); return 2; }
+            return await CpuSpecificationConsole.RunAsync(args);
+        }
         if (args.Length == 0 || args.Contains("--help"))
         {
             Console.WriteLine("PcBenchmark.Importer --dry-run|--import --input <folder> [--report <folder>] [--batch-size 1..1000] [--reviewed-identities <json-array-file>] [--publish] [--confirm-import]");
             Console.WriteLine("--import requires --confirm-import. Default publication is false. No command applies migrations.");
+            Console.WriteLine("PcBenchmark.Importer --cpu-spec-dry-run [--evidence <reviewed-json>] [--report <folder>] (read-only, no network collection)");
             return args.Length == 0 ? 2 : 0;
         }
         using var cancellation = new CancellationTokenSource();

@@ -1,0 +1,100 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using PcBenchmark.Core.Services;
+using PcBenchmark.Infrastructure;
+
+return await ImportConsole.RunAsync(args);
+
+internal static class ImportConsole
+{
+    internal static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
+    public static async Task<int> RunAsync(string[] args)
+    {
+        if (args.Length == 0 || args.Contains("--help"))
+        {
+            Console.WriteLine("PcBenchmark.Importer --dry-run|--import --input <folder> [--report <folder>] [--batch-size 1..1000] [--reviewed-identities <json-array-file>] [--publish] [--confirm-import]");
+            Console.WriteLine("--import requires --confirm-import. Default publication is false. No command applies migrations.");
+            return args.Length == 0 ? 2 : 0;
+        }
+        using var cancellation = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancellation.Cancel(); };
+        try
+        {
+            var values = new Dictionary<string, string>();
+            var flags = new HashSet<string>();
+            var allowedFlags = new HashSet<string> { "--dry-run", "--import", "--confirm-import", "--publish" };
+            var allowedValues = new HashSet<string> { "--input", "--report", "--batch-size", "--reviewed-identities" };
+            for (var i = 0; i < args.Length; i++)
+            {
+                if (allowedFlags.Contains(args[i]))
+                { if (!flags.Add(args[i])) throw new ArgumentException("Repeated argument."); }
+                else if (allowedValues.Contains(args[i]) && i + 1 < args.Length && !args[i + 1].StartsWith("--"))
+                { if (!values.TryAdd(args[i], args[++i])) throw new ArgumentException("Repeated argument."); }
+                else throw new ArgumentException("Unknown or incomplete argument: " + args[i]);
+            }
+            if (flags.Contains("--dry-run") == flags.Contains("--import") || !values.TryGetValue("--input", out var input))
+                throw new ArgumentException("Specify exactly one of --dry-run/--import and an --input folder.");
+            if (flags.Contains("--import") && !flags.Contains("--confirm-import"))
+                throw new ArgumentException("Real import requires explicit --confirm-import approval after reviewing dry-run and migration SQL.");
+            if (flags.Contains("--dry-run") && flags.Contains("--confirm-import"))
+                throw new ArgumentException("--confirm-import is only valid with --import.");
+            var batch = values.TryGetValue("--batch-size", out var rawBatch) && int.TryParse(rawBatch, out var parsedBatch) ? parsedBatch : 200;
+            if (values.ContainsKey("--batch-size") && !int.TryParse(rawBatch, out _)) throw new ArgumentException("Invalid batch size.");
+            HashSet<string>? reviewed = null;
+            if (values.TryGetValue("--reviewed-identities", out var reviewFile))
+            {
+                await using var reviewStream = File.OpenRead(reviewFile);
+                reviewed = (await JsonSerializer.DeserializeAsync<string[]>(reviewStream, cancellationToken: cancellation.Token)
+                    ?? throw new InvalidDataException("Review file must contain a JSON array of identity keys.")).ToHashSet();
+                if (reviewed.Any(k => k.Length != 64 || k.Any(c => !char.IsAsciiHexDigit(c)))) throw new InvalidDataException("Invalid reviewed identity key.");
+            }
+            var configuration = new ConfigurationBuilder();
+            var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+                ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Development";
+            if (environment.Equals("Development", StringComparison.OrdinalIgnoreCase))
+                configuration.AddUserSecrets<Program>(optional: true);
+            var config = configuration.AddEnvironmentVariables().Build();
+            if (string.IsNullOrWhiteSpace(config.GetConnectionString("PcBenchmark")))
+                throw new InvalidOperationException("Configure ConnectionStrings:PcBenchmark through Development User Secrets or ConnectionStrings__PcBenchmark.");
+            var services = new ServiceCollection();
+            // Suppress provider diagnostics in this console; they may disclose local connection information.
+            services.AddLogging(b => b.AddConsole().AddFilter("Microsoft.EntityFrameworkCore", LogLevel.None));
+            services.AddInfrastructure(config);
+            await using var provider = services.BuildServiceProvider();
+            await using var scope = provider.CreateAsyncScope();
+            var output = Path.GetFullPath(values.GetValueOrDefault("--report", "import-output"));
+            if (Path.GetFullPath(input).TrimEnd(Path.DirectorySeparatorChar).Equals(output.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Report directory must differ from the source CSV directory.");
+            Directory.CreateDirectory(output);
+            var stem = DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff");
+            var rowsPath = Path.Combine(output, $"{stem}.import-report.jsonl");
+            await using var sink = new JsonLineSink(rowsPath);
+            var service = scope.ServiceProvider.GetRequiredService<IHardwareCsvImportService>();
+            var report = await service.RunAsync(new(input, flags.Contains("--dry-run"), batch, flags.Contains("--confirm-import"),
+                flags.Contains("--publish"), reviewed), sink, cancellation.Token);
+            var json = JsonSerializer.Serialize(report, JsonOptions);
+            await File.WriteAllTextAsync(Path.Combine(output, $"{stem}.import-summary.json"), json, cancellation.Token);
+            Console.WriteLine(json);
+            Console.WriteLine($"Row mappings: {rowsPath}");
+            return report.FailedBatches > 0 ? 1 : 0;
+        }
+        catch (OperationCanceledException) { Console.Error.WriteLine("Import cancelled. Completed atomic batches, if any, remain committed."); return 130; }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or InvalidDataException or FileNotFoundException or DirectoryNotFoundException)
+        { Console.Error.WriteLine(ex.Message); return 2; }
+        catch (Exception ex)
+        { Console.Error.WriteLine($"Import failed ({ex.GetType().Name}). Check file access and secure database configuration. Connection details are not logged."); return 1; }
+    }
+}
+
+internal sealed class JsonLineSink(string path) : ICsvImportReportSink, IAsyncDisposable
+{
+    private readonly StreamWriter writer = new(new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read,
+        4096, FileOptions.Asynchronous), new UTF8Encoding(false));
+    private static readonly JsonSerializerOptions Options = new() { Converters = { new JsonStringEnumConverter() } };
+    public async ValueTask WriteAsync(CsvRowReport row, CancellationToken ct) => await writer.WriteLineAsync(JsonSerializer.Serialize(row, Options).AsMemory(), ct);
+    public ValueTask DisposeAsync() => writer.DisposeAsync();
+}

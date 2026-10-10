@@ -1,27 +1,47 @@
 @model ComparePage
 @{ var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; var kind = Model.Kind.ToString().ToLowerInvariant(); var leftRows = SpecificationRows.For(Model.Left, Model.Kind); var rightRows = SpecificationRows.For(Model.Right, Model.Kind); }
-<section class="page-heading"><span class="section-kicker">@L["SideBySide"]</span><h1>@L["CompareTitle", kind.ToUpperInvariant()]</h1><p class="muted">@L["CompareDescription"]</p></section>
-<form asp-route="compare" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-left="" asp-route-right="" method="get" class="panel comparison-selector" data-loading-form>
+<section class="page-heading"><span class="section-kicker">@L["SideBySide"]</span><h1>@(Model.Left != null && Model.Right != null ? L["VersusTitle", HardwareContent.DisplayName(Model.Left), HardwareContent.DisplayName(Model.Right)] : L["CompareTitle", kind.ToUpperInvariant()])</h1><p class="muted">@L["CompareDescription"]</p></section>
+<noscript><form method="get" class="panel mb-3"><label for="fallback-search">@L["FindHardware"]</label><div class="input-group"><input id="fallback-search" name="q" class="form-control" maxlength="100" value="@Model.Search" /><button class="btn btn-outline-secondary">@L["Search"]</button></div></form></noscript>
+<form id="comparison-selector" asp-route="compare" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-left="" asp-route-right="" method="get" class="panel comparison-selector" data-loading-form>
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <div class="row g-3 align-items-end">
-        <div class="col-md-5"><label for="left" class="form-label">@L["FirstHardware"]</label><select id="left" name="left" class="form-select" required disabled="@(Model.Catalog.Items.Count == 0)"><option value="">@L["SelectHardware"]</option>@foreach (var item in Model.Catalog.Items) { <option value="@item.Slug" selected="@(Model.Left?.Slug == item.Slug)">@item.Name</option> }</select></div>
-        <div class="col-md-5"><label for="right" class="form-label">@L["SecondHardware"]</label><select id="right" name="right" class="form-select" required disabled="@(Model.Catalog.Items.Count == 0)"><option value="">@L["SelectHardware"]</option>@foreach (var item in Model.Catalog.Items) { <option value="@item.Slug" selected="@(Model.Right?.Slug == item.Slug)">@item.Name</option> }</select></div>
-        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit" disabled="@(Model.Catalog.Items.Count < 2)">@L["Compare"]</button></div>
+        @foreach (var slot in new[] { ("left", "FirstHardware", Model.Left), ("right", "SecondHardware", Model.Right) })
+        {
+            <div class="col-md-5 hardware-picker" data-hardware-picker data-kind="@kind" data-endpoint="@Url.RouteUrl("hardware-search", new { culture, kind })" data-loading="@L["SearchLoading"]" data-empty="@L["NoCatalogResults"]" data-error="@L["SearchError"]" data-hint="@L["SearchLength"]">
+                <label for="@(slot.Item1)-search" class="form-label">@L[slot.Item2]</label>
+                <input id="@(slot.Item1)-search" class="form-control" type="search" maxlength="100" value="@(slot.Item3 == null ? "" : HardwareContent.DisplayName(slot.Item3))" placeholder="@L["SearchPlaceholder"]" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="@(slot.Item1)-results" aria-describedby="@(slot.Item1)-status" data-hardware-search hidden />
+                <select id="@slot.Item1" name="@slot.Item1" class="form-select" aria-label="@L[slot.Item2]" required data-hardware-choice><option value="">@L["SelectHardware"]</option>
+                    @if (slot.Item3 != null && !Model.Catalog.Items.Any(h => h.Slug == slot.Item3.Slug)) { <option value="@slot.Item3.Slug" selected>@HardwareContent.DisplayName(slot.Item3)</option> }
+                    @foreach (var item in Model.Catalog.Items) { <option value="@item.Slug" selected="@(slot.Item3?.Slug == item.Slug)">@item.Name</option> }
+                </select>
+                <div id="@(slot.Item1)-results" class="hardware-search-results" role="listbox" aria-label="@L[slot.Item2]" hidden data-hardware-results></div>
+                <p id="@(slot.Item1)-status" class="muted small mb-0 mt-2" role="status" aria-live="polite" data-hardware-status></p>
+            </div>
+        }
+        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">@L["Compare"]</button></div>
     </div>
 </form>
 <partial name="_CatalogNotice" model="Model.Catalog.Availability" />
+<div class="row g-3 mt-3">
+    @foreach (var column in new[] { new ComparisonColumn(Model.Left, Model.Kind), new ComparisonColumn(Model.Right, Model.Kind) }) { <div class="col-md-6"><partial name="_ComparisonProduct" model="column" /></div> }
+</div>
 <section class="page-section"><div class="section-heading"><h2>@L["Specifications"]</h2><span class="pill">@L["SideBySide"]</span></div>
-    <div class="panel p-0 table-responsive"><table class="table comparison-table mb-0"><caption class="visually-hidden">@L["Specifications"]</caption><thead><tr><th scope="col">@L["Specification"]</th><th scope="col">@(Model.Left is null ? L["FirstHardware"] : Model.Left.Brand.Name + " " + Model.Left.Model)</th><th scope="col">@(Model.Right is null ? L["SecondHardware"] : Model.Right.Brand.Name + " " + Model.Right.Model)</th></tr></thead><tbody>
-        @for (var i = 0; i < leftRows.Count; i++) { <tr><th scope="row">@L[leftRows[i].ResourceKey]</th><td>@(leftRows[i].Value ?? L["NotAvailable"])</td><td>@(rightRows[i].Value ?? L["NotAvailable"])</td></tr> }
+    <p class="muted small">@L["DifferentSpecifications"]</p>
+    <div class="panel p-0 table-responsive" tabindex="0" role="region" aria-label="@L["Specifications"]"><table class="table comparison-table mb-0"><caption class="visually-hidden">@L["Specifications"]</caption><thead><tr><th scope="col">@L["Specification"]</th><th scope="col">@(Model.Left is null ? L["FirstHardware"] : HardwareContent.DisplayName(Model.Left))</th><th scope="col">@(Model.Right is null ? L["SecondHardware"] : HardwareContent.DisplayName(Model.Right))</th></tr></thead><tbody>
+        @for (var i = 0; i < leftRows.Count; i++) { var different = leftRows[i].Value != null && rightRows[i].Value != null && leftRows[i].Value != rightRows[i].Value; <tr class="@(different ? "specification-different" : "")"><th scope="row">@L[leftRows[i].ResourceKey] @if (different) { <span class="visually-hidden">@L["DifferentValue"]</span> }</th><td>@(leftRows[i].Value ?? L["MissingData"])</td><td>@(rightRows[i].Value ?? L["MissingData"])</td></tr> }
     </tbody></table></div>
 </section>
 <section class="page-section"><div class="section-heading"><h2>@L["Benchmarks"]</h2><span class="muted small">@L["ComparableOnly"]</span></div>
-    @if (Model.Benchmarks.Count == 0) { <partial name="_EmptyState" /> }
+    <p class="notice">@L["UnverifiedComparisonCaveat"]</p>
+    <div class="row g-3 mb-4">
+        @foreach (var column in new[] { new ComparisonColumn(Model.Left, Model.Kind), new ComparisonColumn(Model.Right, Model.Kind) }) { <div class="col-md-6"><partial name="_ComparisonBenchmarks" model="column" /></div> }
+    </div>
+    @if (Model.Benchmarks.Count == 0) { <p class="muted small">@L["NoComparableMeasurements"]</p> }
     else
     {
         <div class="panel p-0 table-responsive"><table class="table comparison-table mb-0"><caption class="visually-hidden">@L["Benchmarks"]</caption><thead><tr><th scope="col">@L["Measurement"]</th><th scope="col">@Model.Left!.Model</th><th scope="col">@Model.Right!.Model</th><th scope="col">@L["PerformanceDifference"]</th></tr></thead><tbody>@foreach (var comparison in Model.Benchmarks)
         {
-            <tr><th scope="row">@comparison.Left.Metric.Name<small class="d-block muted fw-normal">@comparison.Left.Source.Name · @comparison.Left.Scenario · @comparison.Left.MethodologyVersion</small><small class="d-block muted fw-normal">@comparison.Left.Metric.MeasurementType · @L[comparison.Left.Metric.HigherIsBetter ? "HigherBetter" : "LowerBetter"]</small></th><td>@comparison.Left.Value.ToString("N2") @comparison.Left.Metric.Unit<small class="d-block muted">@L["Samples"]: @comparison.Left.SampleCount · @comparison.Left.MeasuredAt.ToString("d")</small><small class="d-block muted">@L["Updated"]: @comparison.Left.UpdatedAt.ToString("d")</small></td><td>@comparison.Right.Value.ToString("N2") @comparison.Right.Metric.Unit<small class="d-block muted">@L["Samples"]: @comparison.Right.SampleCount · @comparison.Right.MeasuredAt.ToString("d")</small><small class="d-block muted">@L["Updated"]: @comparison.Right.UpdatedAt.ToString("d")</small></td><td><strong class="accent">@(comparison.ImprovementPercent?.ToString("+0.0;-0.0;0.0") ?? L["NotAvailable"])@(comparison.ImprovementPercent is null ? "" : "%")</strong><small class="d-block muted">@L["DifferenceDirection"]</small></td></tr>
+            <tr><th scope="row">@comparison.Left.Metric.Name<small class="d-block muted fw-normal">@comparison.Left.Source.Name · @comparison.Left.Scenario · @comparison.Left.MethodologyVersion</small><small class="d-block muted fw-normal">@comparison.Left.Metric.MeasurementType · @L[comparison.Left.Metric.HigherIsBetter ? "HigherBetter" : "LowerBetter"]</small></th><td>@comparison.Left.Value.ToString("N2") @comparison.Left.Metric.Unit<small class="d-block muted">@L["Samples"]: @comparison.Left.SampleCount · @comparison.Left.MeasuredAt?.ToString("d")</small><small class="d-block muted">@L["Updated"]: @comparison.Left.UpdatedAt.ToString("d")</small></td><td>@comparison.Right.Value.ToString("N2") @comparison.Right.Metric.Unit<small class="d-block muted">@L["Samples"]: @comparison.Right.SampleCount · @comparison.Right.MeasuredAt?.ToString("d")</small><small class="d-block muted">@L["Updated"]: @comparison.Right.UpdatedAt.ToString("d")</small></td><td><strong class="accent">@(comparison.ImprovementPercent?.ToString("+0.0;-0.0;0.0") ?? L["NotAvailable"])@(comparison.ImprovementPercent is null ? "" : "%")</strong><small class="d-block muted">@L["DifferenceDirection"]</small></td></tr>
         }</tbody></table></div>
         <p class="muted small mt-3">@L["BenchmarkCaveat"]</p>
     }

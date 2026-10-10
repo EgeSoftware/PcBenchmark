@@ -411,3 +411,9 @@ FodyWeavers.xsd
 
 # PcBenchmark - Temporary outputs
 /outputs/*.zip
+
+# UserBenchmark source files and local row-level import reports
+*_UserBenchmarks.csv
+/import-output/
+*.import-report.jsonl
+*.import-summary.json

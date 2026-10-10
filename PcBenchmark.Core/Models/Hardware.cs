@@ -1,6 +1,6 @@
 namespace PcBenchmark.Core.Models;
 
-public enum HardwareKind { Cpu, Gpu, Ram, Ssd, Motherboard }
+public enum HardwareKind { Cpu, Gpu, Ram, Ssd, Motherboard, Hdd, Usb }
 
 public sealed class Manufacturer
 {
@@ -22,8 +22,8 @@ public sealed class Hardware
     public HardwareKind Kind { get; set; }
     public int BrandId { get; set; }
     public Brand Brand { get; set; } = null!;
-    public int ManufacturerId { get; set; }
-    public Manufacturer Manufacturer { get; set; } = null!;
+    public int? ManufacturerId { get; set; }
+    public Manufacturer? Manufacturer { get; set; }
     public bool IsPublished { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public CpuSpecification? Cpu { get; set; }

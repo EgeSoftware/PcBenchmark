@@ -60,7 +60,8 @@ public sealed class BenchmarkImportService(PcBenchmarkDbContext db, IMemoryCache
         }
         // SaveChanges uses one transaction: a failed batch never leaves partial measurements.
         await db.SaveChangesAsync(cancellationToken);
-        foreach (var kind in hardware.Values.Select(h => h.Kind).Distinct()) cache.Remove($"catalog:{kind}");
+        foreach (var kind in hardware.Values.Select(h => h.Kind).Distinct())
+        { cache.Remove($"catalog:{kind}"); cache.Remove($"catalog:{kind}:development"); cache.Remove($"catalog:{kind}:public"); }
         return new(inserted, updated);
     }
 }

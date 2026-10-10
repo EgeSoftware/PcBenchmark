@@ -1,0 +1,13 @@
+@model ComparisonColumn
+@{ var h = Model.Hardware; var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; var kind = Model.Kind.ToString().ToLowerInvariant(); }
+<article class="panel comparison-product h-100">
+    @if (h == null) { <h2 class="h5">@L["SelectHardware"]</h2><p class="muted mb-0">@L["SearchLength"]</p> }
+    else
+    {
+        <span class="pill">@kind.ToUpperInvariant()</span><h2 class="h4 mt-3">@HardwareContent.DisplayName(h)</h2>
+        <dl class="row small"><dt class="col-4">@L["Brand"]</dt><dd class="col-8">@h.Brand.Name</dd><dt class="col-4">@L["ModelLabel"]</dt><dd class="col-8">@h.Model</dd><dt class="col-4">@L["HardwareType"]</dt><dd class="col-8">@kind.ToUpperInvariant()</dd><dt class="col-4">@L["PartNumberLabel"]</dt><dd class="col-8">@{ var parts = h.Benchmarks.SelectMany(b => b.ExternalReference?.PartNumbers ?? []).Select(p => p.Value).Distinct().ToArray(); }@(parts.Length == 0 ? L["MissingData"].Value : string.Join(", ", parts))</dd></dl>
+        <div class="hardware-card-actions"><a asp-route="detail" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-slug="@h.Slug">@L["ViewDetails"]</a><a class="btn btn-outline-secondary" href="#comparison-selector" data-change-hardware>@L["ChangeHardware"]</a></div>
+        @foreach (var result in h.Benchmarks.Where(b => b.ExternalReference != null).DistinctBy(b => b.ExternalReferenceId))
+        { if (Uri.TryCreate(result.ExternalReference!.SourceUrl, UriKind.Absolute, out var url) && url.Scheme == "https") { <a class="card-link" href="@url.AbsoluteUri" target="_blank" rel="noopener noreferrer">@L["ViewSource"] · @result.Source.Name</a> } }
+    }
+</article>

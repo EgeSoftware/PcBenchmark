@@ -12,7 +12,7 @@ public sealed class BenchmarkMetric
     public required string Key { get; set; }
     public required string Name { get; set; }
     public required string MeasurementType { get; set; }
-    public required string Unit { get; set; }
+    public string? Unit { get; set; }
     public HardwareKind HardwareKind { get; set; }
     public bool HigherIsBetter { get; set; }
 }
@@ -25,10 +25,17 @@ public sealed class BenchmarkResult
     public int MetricId { get; set; }
     public BenchmarkMetric Metric { get; set; } = null!;
     public decimal Value { get; set; }
-    public int SampleCount { get; set; }
+    public int? SampleCount { get; set; }
     public required string Scenario { get; set; }
     public required string MethodologyVersion { get; set; }
-    public DateTimeOffset MeasuredAt { get; set; }
+    public DateTimeOffset? MeasuredAt { get; set; }
+    public DateTimeOffset? ObservedAt { get; set; }
+    public int? Rank { get; set; }
+    public bool IsComparable { get; set; } = true;
+    public long? ExternalReferenceId { get; set; }
+    public HardwareExternalReference? ExternalReference { get; set; }
+    public long? ImportBatchId { get; set; }
+    public BenchmarkImportBatch? ImportBatch { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
 

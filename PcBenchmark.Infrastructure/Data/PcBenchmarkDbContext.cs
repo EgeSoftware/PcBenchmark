@@ -12,6 +12,9 @@ public sealed class PcBenchmarkDbContext(DbContextOptions<PcBenchmarkDbContext> 
     public DbSet<BenchmarkMetric> BenchmarkMetrics => Set<BenchmarkMetric>();
     public DbSet<BenchmarkResult> BenchmarkResults => Set<BenchmarkResult>();
     public DbSet<PopularComparison> PopularComparisons => Set<PopularComparison>();
+    public DbSet<HardwareExternalReference> HardwareExternalReferences => Set<HardwareExternalReference>();
+    public DbSet<HardwarePartNumber> HardwarePartNumbers => Set<HardwarePartNumber>();
+    public DbSet<BenchmarkImportBatch> BenchmarkImportBatches => Set<BenchmarkImportBatch>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -99,7 +102,7 @@ public sealed class PcBenchmarkDbContext(DbContextOptions<PcBenchmarkDbContext> 
             e.HasOne(x => x.Source).WithMany().HasForeignKey(x => x.SourceId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Metric).WithMany().HasForeignKey(x => x.MetricId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.HardwareId, x.SourceId, x.MetricId, x.Scenario, x.MethodologyVersion, x.MeasuredAt }).IsUnique();
-            e.ToTable("BenchmarkResults", t => t.HasCheckConstraint("CK_Benchmark_ValidMeasurement", "[Value] >= 0 AND [SampleCount] > 0"));
+            e.ToTable("BenchmarkResults", t => t.HasCheckConstraint("CK_Benchmark_ValidMeasurement", "[Value] >= 0 AND ([SampleCount] IS NULL OR [SampleCount] > 0) AND ([Rank] IS NULL OR [Rank] > 0)"));
         });
         b.Entity<PopularComparison>(e =>
         {
@@ -109,5 +112,6 @@ public sealed class PcBenchmarkDbContext(DbContextOptions<PcBenchmarkDbContext> 
             e.HasIndex(x => new { x.IsPublished, x.SortOrder });
             e.ToTable("PopularComparisons", t => t.HasCheckConstraint("CK_Comparison_DifferentHardware", "[LeftHardwareId] <> [RightHardwareId]"));
         });
+        CsvImportConfiguration.Configure(b);
     }
 }

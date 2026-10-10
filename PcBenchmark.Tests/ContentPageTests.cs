@@ -38,9 +38,9 @@ public sealed class ContentPageTests
         var response = await client.GetAsync("/en/compare/cpu?left=test-fixture-1&right=test-fixture-2");
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/en/compare/cpu/test-fixture-1/test-fixture-2", response.Headers.Location?.ToString());
-        var same = await client.GetStringAsync("/en/compare/cpu/test-fixture-1/test-fixture-1");
-        Assert.Contains("Select two different components", same);
-        Assert.Contains("noindex,follow", same);
+        var same = await client.GetAsync("/en/compare/cpu/test-fixture-1/test-fixture-1");
+        Assert.Equal(HttpStatusCode.BadRequest, same.StatusCode);
+        Assert.Contains("Select two different components", await same.Content.ReadAsStringAsync());
     }
     [Fact]
     public void EmptySpecificationsAndUnconfiguredDomainCannotBeIndexed()

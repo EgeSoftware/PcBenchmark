@@ -3,12 +3,36 @@ using PcBenchmark.Core.Models;
 namespace PcBenchmark.Core.Services;
 
 public enum CatalogAvailability { Available, NotConfigured, Unavailable }
-public sealed record HardwareOption(int Id, string Slug, string Name, HardwareKind Kind);
+public sealed record CatalogBenchmark(decimal Value, int? Rank, int? Samples, string SourceName, string SourceUrl, string? Unit);
+public sealed record HardwareOption(int Id, string Slug, string Name, HardwareKind Kind, CatalogBenchmark? Benchmark = null);
 public sealed record ComparisonLink(HardwareOption Left, HardwareOption Right);
-public sealed record CatalogPage(CatalogAvailability Availability, IReadOnlyList<HardwareOption> Items);
+public sealed record CatalogBrand(int Id, string Name, int Count);
+public static class CatalogSort
+{
+    public static readonly IReadOnlyList<string> Keys = Array.AsReadOnly(new[] { "az", "za", "score-desc", "score-asc", "rank", "samples" });
+    public static bool IsValid(string? value) => value != null && Keys.Contains(value);
+}
+public sealed record CatalogQuery(string? Search = null, int Page = 1, int PageSize = 24, int? BrandId = null, string Sort = "az")
+{
+    public CatalogQuery Normalize()
+    {
+        var text = Search == null ? null : new string(Search.Trim().Where(c => !char.IsControl(c)
+            && System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format).Take(100).ToArray()).Trim();
+        return this with { Search = string.IsNullOrEmpty(text) ? null : text,
+            Page = Math.Clamp(Page, 1, 10000), PageSize = Math.Clamp(PageSize, 1, 100),
+            BrandId = BrandId > 0 ? BrandId : null, Sort = CatalogSort.IsValid(Sort) ? Sort : "az" };
+    }
+}
+public sealed record CatalogPage(CatalogAvailability Availability, IReadOnlyList<HardwareOption> Items,
+    int TotalCount = 0, int Page = 1, int PageSize = 24, IReadOnlyList<CatalogBrand>? Brands = null)
+{
+    public int TotalPages => (int)Math.Ceiling((double)Math.Max(TotalCount, Items.Count) / PageSize);
+}
 public interface IHardwareCatalog
 {
     Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, CancellationToken cancellationToken);
+    Task<CatalogPage> SearchPageAsync(HardwareKind kind, CatalogQuery query, CancellationToken cancellationToken) =>
+        SearchAsync(kind, query.Search, cancellationToken);
     Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken);
     Task<IReadOnlyList<ComparisonLink>> PopularAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<Hardware>> IndexableAsync(CancellationToken cancellationToken);
@@ -21,9 +45,11 @@ public static class BenchmarkComparer
     {
         if (left.Kind != right.Kind || left.Id == right.Id) return [];
         // Compare only matching source, metric, scenario and methodology, using latest measurements.
-        var leftResults = Latest(left.Benchmarks);
-        var rightResults = Latest(right.Benchmarks).ToDictionary(Key);
-        return leftResults.Where(l => rightResults.ContainsKey(Key(l))).Select(l =>
+        var leftResults = Latest(left.Benchmarks.Where(r => r.HardwareId == left.Id && r.Metric.HardwareKind == left.Kind));
+        var rightResults = Latest(right.Benchmarks.Where(r => r.HardwareId == right.Id && r.Metric.HardwareKind == right.Kind)).ToDictionary(Key);
+        return leftResults.Where(l => rightResults.TryGetValue(Key(l), out var r)
+            && l.Metric.Unit == r.Metric.Unit && l.Metric.MeasurementType == r.Metric.MeasurementType
+            && l.Metric.HigherIsBetter == r.Metric.HigherIsBetter).Select(l =>
         {
             var r = rightResults[Key(l)];
             decimal? difference = l.Value > 0 && r.Value > 0
@@ -34,7 +60,9 @@ public static class BenchmarkComparer
     }
     private static (int, int, string, string) Key(BenchmarkResult r) => (r.SourceId, r.MetricId, r.Scenario, r.MethodologyVersion);
     private static IEnumerable<BenchmarkResult> Latest(IEnumerable<BenchmarkResult> results) =>
-        results.GroupBy(Key).Select(g => g.OrderByDescending(r => r.MeasuredAt).ThenByDescending(r => r.UpdatedAt).First());
+        results.Where(r => r.IsComparable && r.MeasuredAt != null && !string.IsNullOrWhiteSpace(r.Metric.Unit)
+            && r.SourceId > 0 && r.MetricId > 0 && !string.IsNullOrWhiteSpace(r.Scenario) && !string.IsNullOrWhiteSpace(r.MethodologyVersion))
+            .GroupBy(Key).Select(g => g.OrderByDescending(r => r.MeasuredAt).ThenByDescending(r => r.UpdatedAt).First());
 }
 
 public sealed record BuildSelection(Hardware? Cpu, Hardware? Gpu, Hardware? Ram, Hardware? Ssd, Hardware? Motherboard);

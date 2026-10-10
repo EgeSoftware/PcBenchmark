@@ -53,8 +53,11 @@ public sealed class BenchmarkComparerTests
         using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.AssessAsync(new(null, null, null, null, null), cancelled.Token));
     }
-    internal static Hardware Product(int id, params BenchmarkResult[] measurements) => new()
-    { Id = id, Model = "Test fixture " + id, Slug = "test-fixture-" + id, Kind = HardwareKind.Cpu, Benchmarks = [.. measurements] };
+    internal static Hardware Product(int id, params BenchmarkResult[] measurements)
+    {
+        foreach (var result in measurements) result.HardwareId = id;
+        return new() { Id = id, Model = "Test fixture " + id, Slug = "test-fixture-" + id, Kind = HardwareKind.Cpu, Benchmarks = [.. measurements] };
+    }
     internal static BenchmarkResult Measurement(decimal value, bool higher = true) => new()
     {
         SourceId = 1, MetricId = 1, Value = value, SampleCount = 10, Scenario = "test-only", MethodologyVersion = "v1",

@@ -1,0 +1,53 @@
+@model HomePage
+@{ var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; }
+<section class="hero row align-items-center gy-5">
+    <div class="col-lg-7">
+        <span class="eyebrow"><span class="status-dot" aria-hidden="true"></span>@L["HeroEyebrow"]</span>
+        <h1>@L["HeroHeading"]<br /><span class="accent">@L["HeroHighlight"]</span></h1>
+        <p class="hero-description">@L["HeroDescription"]</p>
+        <div class="d-flex flex-wrap gap-3 mt-4"><a class="btn btn-primary" asp-route="compare" asp-route-culture="@culture" asp-route-kind="cpu">@L["StartCompare"] <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a><a class="btn btn-outline-secondary" asp-route="builder" asp-route-culture="@culture"><i class="bi bi-pc-display" aria-hidden="true"></i> @L["BuildYourPc"]</a></div>
+        <div class="hero-principles"><span><i class="bi bi-check2-circle" aria-hidden="true"></i>@L["SourceBased"]</span><span><i class="bi bi-check2-circle" aria-hidden="true"></i>@L["ClearComparison"]</span><span><i class="bi bi-check2-circle" aria-hidden="true"></i>@L["FreeAccess"]</span></div>
+    </div>
+    <div class="col-lg-5 d-none d-sm-block">
+        <div class="hardware-visual" aria-hidden="true">
+            <div class="visual-top"><span class="tiny-label">PCBENCHMARK / @L["HardwareLab"]</span><i class="bi bi-activity"></i></div>
+            <div class="chip-stage"><div class="chip-orbit"></div><div class="processor"><span>PCB</span><i class="bi bi-cpu"></i><small>@L["ExploreHardware"]</small></div></div>
+            <div class="visual-specs"><span><i class="bi bi-cpu"></i> CPU</span><span><i class="bi bi-gpu-card"></i> GPU</span><span><i class="bi bi-memory"></i> RAM</span><span><i class="bi bi-device-ssd"></i> SSD</span></div>
+            <div class="visual-bottom"><span class="status-dot"></span>@L["VisualCaption"]</div>
+        </div>
+    </div>
+</section>
+<section class="search-panel" aria-labelledby="search-heading">
+    <div><span class="section-kicker">@L["QuickStart"]</span><h2 id="search-heading">@L["FindHardware"]</h2></div>
+    <div class="row g-3 mt-1">
+        @foreach (var kind in new[] { "cpu", "gpu" })
+        {
+            <div class="col-md-6"><form asp-route="catalog" asp-route-culture="@culture" asp-route-kind="@kind" method="get" class="search-form" data-loading-form>
+                <label for="search-@kind" class="form-label">@L[kind == "cpu" ? "SearchCpu" : "SearchGpu"]</label>
+                <div class="input-group"><span class="input-group-text"><i class="bi @(kind == "cpu" ? "bi-cpu" : "bi-gpu-card")" aria-hidden="true"></i></span><input id="search-@kind" class="form-control" type="search" name="q" maxlength="100" placeholder="@L["SearchPlaceholder"]" /><button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">@L["Search"]</span></button></div>
+            </form></div>
+        }
+    </div>
+</section>
+<section class="page-section" aria-labelledby="categories-heading">
+    <div class="section-heading"><div><span class="section-kicker">@L["Explore"]</span><h2 id="categories-heading">@L["Categories"]</h2></div><span class="muted small">@L["EveryPartMatters"]</span></div>
+    <div class="row g-3">
+        @foreach (var (kind, icon, key) in new[] { ("cpu", "bi-cpu", "CpuCategory"), ("gpu", "bi-gpu-card", "GpuCategory"), ("ram", "bi-memory", "RamCategory"), ("ssd", "bi-device-ssd", "SsdCategory") })
+        {
+            <div class="col-sm-6 col-lg-3"><a class="category-card" asp-route="catalog" asp-route-culture="@culture" asp-route-kind="@kind"><span class="category-icon"><i class="bi @icon" aria-hidden="true"></i></span><span class="category-code">@kind.ToUpperInvariant()</span><h3>@L[key]</h3><p>@L[key + "Description"]</p><span class="card-link">@L["ExploreCategory"] <i class="bi bi-arrow-right" aria-hidden="true"></i></span></a></div>
+        }
+    </div>
+</section>
+<section class="page-section" aria-labelledby="popular-heading">
+    <div class="section-heading"><div><span class="section-kicker">@L["SideBySide"]</span><h2 id="popular-heading">@L["PopularComparisons"]</h2></div><span class="pill">@L["VerifiedData"]</span></div>
+    @if (Model.Popular.Count == 0) { <partial name="_EmptyState" /> }
+    else
+    {
+        <div class="row g-3">@foreach (var pair in Model.Popular)
+        {
+            <div class="col-md-6 col-xl-4"><a class="comparison-card" asp-route="compare" asp-route-culture="@culture" asp-route-kind="@pair.Left.Kind.ToString().ToLowerInvariant()" asp-route-left="@pair.Left.Slug" asp-route-right="@pair.Right.Slug"><span class="section-kicker">@pair.Left.Kind.ToString().ToUpperInvariant()</span><h3>@pair.Left.Name <span class="vs-label">vs</span> @pair.Right.Name</h3><span class="card-link">@L["ViewComparison"] <i class="bi bi-arrow-right" aria-hidden="true"></i></span></a></div>
+        }</div>
+    }
+</section>
+<section class="builder-banner page-section"><div class="builder-art" aria-hidden="true"><i class="bi bi-pc-display"></i></div><div><span class="section-kicker">@L["YourNextBuild"]</span><h2>@L["BuilderBannerHeading"]</h2><p class="muted">@L["BuilderBannerDescription"]</p></div><a class="btn btn-primary" asp-route="builder" asp-route-culture="@culture">@L["OpenBuilder"] <i class="bi bi-arrow-right" aria-hidden="true"></i></a></section>
+<section class="trust-strip" aria-label="@L["DataPrinciples"]"><div><i class="bi bi-database-check" aria-hidden="true"></i><span>@L["SourceBased"]</span></div><div><i class="bi bi-sliders2" aria-hidden="true"></i><span>@L["TransparentMethodology"]</span></div><div><i class="bi bi-translate" aria-hidden="true"></i><span>@L["TwoLanguages"]</span></div></section>

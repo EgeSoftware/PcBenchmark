@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="PcBenchmark.Core/PcBenchmark.Core.csproj" />
+  <Project Path="PcBenchmark.Infrastructure/PcBenchmark.Infrastructure.csproj" />
+  <Project Path="PcBenchmark.Tests/PcBenchmark.Tests.csproj" />
+  <Project Path="PcBenchmark.Web/PcBenchmark.Web.csproj" />
+</Solution>

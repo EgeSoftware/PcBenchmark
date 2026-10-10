@@ -1,0 +1,5 @@
+@model CatalogAvailability
+@if (Model != CatalogAvailability.Available)
+{
+    <div class="notice" role="status"><i class="bi bi-info-circle" aria-hidden="true"></i><span>@L[Model == CatalogAvailability.NotConfigured ? "CatalogNotConfigured" : "CatalogUnavailable"]</span></div>
+}

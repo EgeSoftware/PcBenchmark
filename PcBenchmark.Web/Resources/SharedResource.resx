@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="HomeTitle" xml:space="preserve"><value>PcBenchmark | Donanımını tanı, kararını ver</value></data>
+<data name="HomeDescription" xml:space="preserve"><value>CPU ve GPU donanımlarını teknik özellikleri ve kaynaklı benchmark verileriyle karşılaştır. PcBenchmark ile PC toplamanın ilk adımını at.</value></data>
+<data name="Home" xml:space="preserve"><value>Ana sayfa</value></data>
+<data name="CpuCompare" xml:space="preserve"><value>CPU karşılaştır</value></data>
+<data name="GpuCompare" xml:space="preserve"><value>GPU karşılaştır</value></data>
+<data name="Builder" xml:space="preserve"><value>PC toplama</value></data>
+<data name="About" xml:space="preserve"><value>Hakkımızda ve veri yaklaşımı</value></data>
+<data name="SkipToContent" xml:space="preserve"><value>İçeriğe geç</value></data>
+<data name="MainNavigation" xml:space="preserve"><value>Ana gezinme</value></data>
+<data name="ToggleNavigation" xml:space="preserve"><value>Menüyü aç veya kapat</value></data>
+<data name="ToggleTheme" xml:space="preserve"><value>Açık veya koyu temaya geç</value></data>
+<data name="Breadcrumb" xml:space="preserve"><value>Sayfa yolu</value></data>
+<data name="HeroEyebrow" xml:space="preserve"><value>DONANIM KARARLARININ BAŞLANGIÇ NOKTASI</value></data>
+<data name="HeroHeading" xml:space="preserve"><value>Doğru donanım.</value></data>
+<data name="HeroHighlight" xml:space="preserve"><value>Daha bilinçli seçim.</value></data>
+<data name="HeroDescription" xml:space="preserve"><value>Teknik özellikleri yan yana incele, kaynaklı performans verilerini karşılaştır. Bir sonraki bilgisayarını daha bilinçli planla.</value></data>
+<data name="StartCompare" xml:space="preserve"><value>Karşılaştırmaya başla</value></data>
+<data name="BuildYourPc" xml:space="preserve"><value>Bilgisayarını planla</value></data>
+<data name="SourceBased" xml:space="preserve"><value>Kaynağı belli veriler</value></data>
+<data name="ClearComparison" xml:space="preserve"><value>Anlaşılır karşılaştırma</value></data>
+<data name="FreeAccess" xml:space="preserve"><value>Ücretsiz erişim</value></data>
+<data name="HardwareLab" xml:space="preserve"><value>DONANIM ATÖLYESİ</value></data>
+<data name="ExploreHardware" xml:space="preserve"><value>Donanımını keşfet</value></data>
+<data name="VisualCaption" xml:space="preserve"><value>Seçimlerini verilerle destekle</value></data>
+<data name="QuickStart" xml:space="preserve"><value>HIZLI BAŞLANGIÇ</value></data>
+<data name="FindHardware" xml:space="preserve"><value>Aradığın donanımı bul</value></data>
+<data name="SearchCpu" xml:space="preserve"><value>İşlemci ara</value></data>
+<data name="SearchGpu" xml:space="preserve"><value>Ekran kartı ara</value></data>
+<data name="SearchPlaceholder" xml:space="preserve"><value>Marka veya model adı yaz</value></data>
+<data name="Search" xml:space="preserve"><value>Ara</value></data>
+<data name="Explore" xml:space="preserve"><value>Keşfet</value></data>
+<data name="Categories" xml:space="preserve"><value>Donanım kategorileri</value></data>
+<data name="EveryPartMatters" xml:space="preserve"><value>Her parça, daha iyi bir sistemin parçası.</value></data>
+<data name="CpuCategory" xml:space="preserve"><value>İşlemciler</value></data>
+<data name="CpuCategoryDescription" xml:space="preserve"><value>Çekirdek, frekans ve işlem gücünü incele.</value></data>
+<data name="GpuCategory" xml:space="preserve"><value>Ekran kartları</value></data>
+<data name="GpuCategoryDescription" xml:space="preserve"><value>Bellek, güç ve grafik performansını incele.</value></data>
+<data name="RamCategory" xml:space="preserve"><value>Bellekler</value></data>
+<data name="RamCategoryDescription" xml:space="preserve"><value>Kapasite ve bellek özelliklerini keşfet.</value></data>
+<data name="SsdCategory" xml:space="preserve"><value>Depolama</value></data>
+<data name="SsdCategoryDescription" xml:space="preserve"><value>Kapasite, arayüz ve hız özelliklerini keşfet.</value></data>
+<data name="ExploreCategory" xml:space="preserve"><value>Kategoriyi keşfet</value></data>
+<data name="SideBySide" xml:space="preserve"><value>YAN YANA KARŞILAŞTIR</value></data>
+<data name="PopularComparisons" xml:space="preserve"><value>Popüler karşılaştırmalar</value></data>
+<data name="VerifiedData" xml:space="preserve"><value>Veri odaklı</value></data>
+<data name="ViewComparison" xml:space="preserve"><value>Karşılaştırmayı incele</value></data>
+<data name="EmptyTitle" xml:space="preserve"><value>Henüz veri bulunmuyor</value></data>
+<data name="EmptyDescription" xml:space="preserve"><value>Doğrulanmış veriler eklendiğinde bu alan güncellenecek. Tahmini puan veya performans sonucu gösterilmez.</value></data>
+<data name="YourNextBuild" xml:space="preserve"><value>BİR SONRAKİ SİSTEMİN</value></data>
+<data name="BuilderBannerHeading" xml:space="preserve"><value>Yeni bilgisayarın burada başlasın.</value></data>
+<data name="BuilderBannerDescription" xml:space="preserve"><value>CPU, GPU, RAM ve depolama seçimlerini bir araya getir. Uyumluluk analizi sonraki aşamada eklenecek.</value></data>
+<data name="OpenBuilder" xml:space="preserve"><value>PC toplamayı keşfet</value></data>
+<data name="DataPrinciples" xml:space="preserve"><value>Veri ilkelerimiz</value></data>
+<data name="TransparentMethodology" xml:space="preserve"><value>Şeffaf ölçüm yaklaşımı</value></data>
+<data name="TwoLanguages" xml:space="preserve"><value>Türkçe ve İngilizce</value></data>
+<data name="FooterDescription" xml:space="preserve"><value>Donanımını anlamak için daha iyi bir başlangıç. Kaynağı belli veriler, anlaşılır karşılaştırmalar.</value></data>
+<data name="Platform" xml:space="preserve"><value>Platform</value></data>
+<data name="DataTransparency" xml:space="preserve"><value>Veri şeffaflığı</value></data>
+<data name="NoSyntheticScores" xml:space="preserve"><value>Uydurma puan yok</value></data>
+<data name="MadeForHardware" xml:space="preserve"><value>Donanımı merak eden herkes için.</value></data>
+<data name="CatalogNotConfigured" xml:space="preserve"><value>Donanım kataloğu henüz kullanıma hazır değil. Veriler eklendiğinde seçim alanları açılacak.</value></data>
+<data name="CatalogUnavailable" xml:space="preserve"><value>Donanım verilerine şu anda erişilemiyor. Lütfen daha sonra tekrar deneyin.</value></data>
+<data name="HardwareCatalog" xml:space="preserve"><value>DONANIM KATALOĞU</value></data>
+<data name="CatalogTitle" xml:space="preserve"><value>{0} donanım kataloğu | PcBenchmark</value></data>
+<data name="CatalogHeading" xml:space="preserve"><value>{0} donanımlarını keşfet</value></data>
+<data name="CatalogDescription" xml:space="preserve"><value>Yayınlanmış donanımları marka veya model adına göre ara.</value></data>
+<data name="ViewDetails" xml:space="preserve"><value>Teknik özellikleri incele</value></data>
+<data name="CompareTitle" xml:space="preserve"><value>{0} karşılaştırma</value></data>
+<data name="CompareDescription" xml:space="preserve"><value>İki donanımı seç; teknik özelliklerini ve aynı koşullarda ölçülmüş benchmark verilerini yan yana incele.</value></data>
+<data name="VersusTitle" xml:space="preserve"><value>{0} vs {1} | PcBenchmark</value></data>
+<data name="FirstHardware" xml:space="preserve"><value>Birinci donanım</value></data>
+<data name="SecondHardware" xml:space="preserve"><value>İkinci donanım</value></data>
+<data name="SelectHardware" xml:space="preserve"><value>Donanım seç</value></data>
+<data name="Compare" xml:space="preserve"><value>Karşılaştır</value></data>
+<data name="ChooseDifferent" xml:space="preserve"><value>Karşılaştırmak için iki farklı donanım seç.</value></data>
+<data name="Specifications" xml:space="preserve"><value>Teknik özellikler</value></data>
+<data name="Specification" xml:space="preserve"><value>Özellik</value></data>
+<data name="NotAvailable" xml:space="preserve"><value>Veri yok</value></data>
+<data name="Cores" xml:space="preserve"><value>Çekirdek sayısı</value></data>
+<data name="Threads" xml:space="preserve"><value>İş parçacığı sayısı</value></data>
+<data name="BaseClock" xml:space="preserve"><value>Temel frekans</value></data>
+<data name="BoostClock" xml:space="preserve"><value>Boost frekansı</value></data>
+<data name="Socket" xml:space="preserve"><value>Soket</value></data>
+<data name="Power" xml:space="preserve"><value>Güç tüketimi</value></data>
+<data name="Vram" xml:space="preserve"><value>Video belleği (VRAM)</value></data>
+<data name="MemoryBus" xml:space="preserve"><value>Bellek veri yolu</value></data>
+<data name="MemoryType" xml:space="preserve"><value>Bellek türü</value></data>
+<data name="Benchmarks" xml:space="preserve"><value>Benchmark sonuçları</value></data>
+<data name="ComparableOnly" xml:space="preserve"><value>Yalnızca eşleşen ölçümler karşılaştırılır.</value></data>
+<data name="Measurement" xml:space="preserve"><value>Ölçüm</value></data>
+<data name="PerformanceDifference" xml:space="preserve"><value>Performans farkı</value></data>
+<data name="Samples" xml:space="preserve"><value>Örneklem</value></data>
+<data name="Updated" xml:space="preserve"><value>Son güncelleme</value></data>
+<data name="Measured" xml:space="preserve"><value>Ölçüm tarihi</value></data>
+<data name="HigherBetter" xml:space="preserve"><value>Yüksek değer daha iyi</value></data>
+<data name="LowerBetter" xml:space="preserve"><value>Düşük değer daha iyi</value></data>
+<data name="DifferenceDirection" xml:space="preserve"><value>İkinci donanımın birinciye göre farkı</value></data>
+<data name="BenchmarkCaveat" xml:space="preserve"><value>Sonuçlar belirtilen kaynak, örneklem, tarih ve senaryoya aittir. Farklı test koşulları farklı sonuçlar verebilir; bu ölçümler genel performans garantisi değildir.</value></data>
+<data name="Planned" xml:space="preserve"><value>Geliştirme planında</value></data>
+<data name="GamePerformance" xml:space="preserve"><value>Oyun performansı</value></data>
+<data name="GamePerformanceDescription" xml:space="preserve"><value>Oyun, çözünürlük ve grafik ayarına göre doğrulanmış ölçümler eklendiğinde bu bölüm kullanılacak. Şu anda FPS tahmini yapılmıyor.</value></data>
+<data name="DetailTitle" xml:space="preserve"><value>{0} teknik özellikleri ve benchmark | PcBenchmark</value></data>
+<data name="DetailDescription" xml:space="preserve"><value>{0} için yayınlanmış teknik özellikleri, kaynaklı benchmark ölçümlerini ve karşılaştırma seçeneklerini incele.</value></data>
+<data name="Manufacturer" xml:space="preserve"><value>Üretici</value></data>
+<data name="Source" xml:space="preserve"><value>Kaynak</value></data>
+<data name="Scenario" xml:space="preserve"><value>Senaryo</value></data>
+<data name="Methodology" xml:space="preserve"><value>Metodoloji sürümü</value></data>
+<data name="ViewSource" xml:space="preserve"><value>Kaynağı incele</value></data>
+<data name="CompareWithOthers" xml:space="preserve"><value>Diğer donanımlarla karşılaştır</value></data>
+<data name="BuilderTitle" xml:space="preserve"><value>Bilgisayarını adım adım planla</value></data>
+<data name="BuilderDescription" xml:space="preserve"><value>Temel bileşenlerini seç ve sistem planını oluştur. Bu başlangıç arayüzü henüz uyumluluk veya darboğaz hesaplamaz.</value></data>
+<data name="Motherboard" xml:space="preserve"><value>Anakart</value></data>
+<data name="ReviewSelection" xml:space="preserve"><value>Seçimleri gözden geçir</value></data>
+<data name="Compatibility" xml:space="preserve"><value>Uyumluluk analizi</value></data>
+<data name="CompatibilityDescription" xml:space="preserve"><value>Soket, bellek türü ve güç gereksinimleri için genişletilebilir altyapı hazır. Gerçek uyumluluk kuralları sonraki aşamada geliştirilecek.</value></data>
+<data name="NoCompatibilityClaim" xml:space="preserve"><value>Bileşenlerin birbiriyle uyumlu olduğu henüz doğrulanmıyor.</value></data>
+<data name="SelectionReviewed" xml:space="preserve"><value>Seçimler alındı. Uyumluluk değerlendirmesi henüz yapılmadı.</value></data>
+<data name="ComingNext" xml:space="preserve"><value>Sonraki adımlar</value></data>
+<data name="SocketCompatibility" xml:space="preserve"><value>Soket ve bellek uyumluluğu</value></data>
+<data name="PowerBudget" xml:space="preserve"><value>Sistem güç gereksinimi</value></data>
+<data name="BottleneckAnalysis" xml:space="preserve"><value>Darboğaz analizi</value></data>
+<data name="InvalidSelection" xml:space="preserve"><value>Seçilen donanım katalogda bulunamadı.</value></data>
+<data name="AboutTitle" xml:space="preserve"><value>Veriye dayalı donanım kararları</value></data>
+<data name="AboutDescription" xml:space="preserve"><value>PcBenchmark, Türkiye’den başlayarak donanım karşılaştırmalarını daha anlaşılır ve şeffaf hale getirmeyi amaçlar.</value></data>
+<data name="AboutData" xml:space="preserve"><value>Teknik özellikler ve performans ölçümleri ayrı saklanır. Benchmark ölçümlerinde kaynak, birim, örneklem sayısı, senaryo, ölçüm tarihi ve güncelleme tarihi belirtilir. Doğrulanmış veri olmadan puan veya FPS üretilmez.</value></data>
+<data name="AboutMethodology" xml:space="preserve"><value>Yalnızca aynı kaynak, ölçüm türü, senaryo ve metodoloji sürümüne sahip sonuçlar karşılaştırılır. Teknik özelliklerde bilinmeyen değerler açıkça veri yok olarak gösterilir.</value></data>
+<data name="AboutRoadmap" xml:space="preserve"><value>CPU ve GPU karşılaştırmalarının ardından RAM ve SSD karşılaştırmaları, PC uyumluluk kuralları, darboğaz analizi ve oyun performansı desteği geliştirilecek. Henüz tamamlanmamış özellikler açıkça belirtilir.</value></data>
+<data name="ErrorTitle" xml:space="preserve"><value>Bir sorun oluştu</value></data>
+<data name="ErrorDescription" xml:space="preserve"><value>İsteğin şu anda tamamlanamadı. Lütfen daha sonra tekrar dene.</value></data>
+<data name="NotFoundTitle" xml:space="preserve"><value>Bu sayfa bulunamadı</value></data>
+<data name="NotFoundDescription" xml:space="preserve"><value>Adres değişmiş olabilir veya bu donanım henüz yayınlanmamış olabilir.</value></data>
+<data name="ReturnHome" xml:space="preserve"><value>Ana sayfaya dön</value></data>
+<data name="RequestId" xml:space="preserve"><value>İstek kimliği</value></data>
+<data name="LanguageTr" xml:space="preserve"><value>Türkçe</value></data>
+<data name="LanguageEn" xml:space="preserve"><value>English</value></data>
+</root>

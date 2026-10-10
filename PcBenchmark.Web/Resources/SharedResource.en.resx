@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="HomeTitle" xml:space="preserve"><value>PcBenchmark | Know your hardware, make your choice</value></data>
+<data name="HomeDescription" xml:space="preserve"><value>Compare CPUs and GPUs with technical specifications and sourced benchmark measurements. Take the first step towards your next PC build.</value></data>
+<data name="Home" xml:space="preserve"><value>Home</value></data>
+<data name="CpuCompare" xml:space="preserve"><value>Compare CPUs</value></data>
+<data name="GpuCompare" xml:space="preserve"><value>Compare GPUs</value></data>
+<data name="Builder" xml:space="preserve"><value>PC builder</value></data>
+<data name="About" xml:space="preserve"><value>About and data approach</value></data>
+<data name="SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
+<data name="MainNavigation" xml:space="preserve"><value>Main navigation</value></data>
+<data name="ToggleNavigation" xml:space="preserve"><value>Toggle navigation</value></data>
+<data name="ToggleTheme" xml:space="preserve"><value>Toggle light or dark theme</value></data>
+<data name="Breadcrumb" xml:space="preserve"><value>Breadcrumb</value></data>
+<data name="HeroEyebrow" xml:space="preserve"><value>YOUR STARTING POINT FOR HARDWARE DECISIONS</value></data>
+<data name="HeroHeading" xml:space="preserve"><value>The right hardware.</value></data>
+<data name="HeroHighlight" xml:space="preserve"><value>A more informed choice.</value></data>
+<data name="HeroDescription" xml:space="preserve"><value>Explore specifications side by side and compare sourced performance data. Plan your next computer with confidence.</value></data>
+<data name="StartCompare" xml:space="preserve"><value>Start comparing</value></data>
+<data name="BuildYourPc" xml:space="preserve"><value>Plan your PC</value></data>
+<data name="SourceBased" xml:space="preserve"><value>Sourced data</value></data>
+<data name="ClearComparison" xml:space="preserve"><value>Clear comparisons</value></data>
+<data name="FreeAccess" xml:space="preserve"><value>Free access</value></data>
+<data name="HardwareLab" xml:space="preserve"><value>HARDWARE LAB</value></data>
+<data name="ExploreHardware" xml:space="preserve"><value>Explore your hardware</value></data>
+<data name="VisualCaption" xml:space="preserve"><value>Let data inform your choices</value></data>
+<data name="QuickStart" xml:space="preserve"><value>QUICK START</value></data>
+<data name="FindHardware" xml:space="preserve"><value>Find your hardware</value></data>
+<data name="SearchCpu" xml:space="preserve"><value>Search CPUs</value></data>
+<data name="SearchGpu" xml:space="preserve"><value>Search GPUs</value></data>
+<data name="SearchPlaceholder" xml:space="preserve"><value>Enter a brand or model</value></data>
+<data name="Search" xml:space="preserve"><value>Search</value></data>
+<data name="Explore" xml:space="preserve"><value>Explore</value></data>
+<data name="Categories" xml:space="preserve"><value>Hardware categories</value></data>
+<data name="EveryPartMatters" xml:space="preserve"><value>Every component matters.</value></data>
+<data name="CpuCategory" xml:space="preserve"><value>Processors</value></data>
+<data name="CpuCategoryDescription" xml:space="preserve"><value>Explore cores, clock speeds and compute performance.</value></data>
+<data name="GpuCategory" xml:space="preserve"><value>Graphics cards</value></data>
+<data name="GpuCategoryDescription" xml:space="preserve"><value>Explore memory, power and graphics performance.</value></data>
+<data name="RamCategory" xml:space="preserve"><value>Memory</value></data>
+<data name="RamCategoryDescription" xml:space="preserve"><value>Explore capacities and memory specifications.</value></data>
+<data name="SsdCategory" xml:space="preserve"><value>Storage</value></data>
+<data name="SsdCategoryDescription" xml:space="preserve"><value>Explore capacities, interfaces and speed specifications.</value></data>
+<data name="ExploreCategory" xml:space="preserve"><value>Explore category</value></data>
+<data name="SideBySide" xml:space="preserve"><value>SIDE BY SIDE</value></data>
+<data name="PopularComparisons" xml:space="preserve"><value>Popular comparisons</value></data>
+<data name="VerifiedData" xml:space="preserve"><value>Data driven</value></data>
+<data name="ViewComparison" xml:space="preserve"><value>View comparison</value></data>
+<data name="EmptyTitle" xml:space="preserve"><value>No data available yet</value></data>
+<data name="EmptyDescription" xml:space="preserve"><value>This area will update when verified data is available. Estimated scores or performance results are not displayed.</value></data>
+<data name="YourNextBuild" xml:space="preserve"><value>YOUR NEXT BUILD</value></data>
+<data name="BuilderBannerHeading" xml:space="preserve"><value>Your next PC starts here.</value></data>
+<data name="BuilderBannerDescription" xml:space="preserve"><value>Bring together your CPU, GPU, RAM and storage choices. Compatibility analysis will be added in a later phase.</value></data>
+<data name="OpenBuilder" xml:space="preserve"><value>Explore PC builder</value></data>
+<data name="DataPrinciples" xml:space="preserve"><value>Our data principles</value></data>
+<data name="TransparentMethodology" xml:space="preserve"><value>Transparent methodology</value></data>
+<data name="TwoLanguages" xml:space="preserve"><value>Turkish and English</value></data>
+<data name="FooterDescription" xml:space="preserve"><value>A better starting point for understanding hardware. Sourced data and clear comparisons.</value></data>
+<data name="Platform" xml:space="preserve"><value>Platform</value></data>
+<data name="DataTransparency" xml:space="preserve"><value>Data transparency</value></data>
+<data name="NoSyntheticScores" xml:space="preserve"><value>No synthetic scores</value></data>
+<data name="MadeForHardware" xml:space="preserve"><value>For everyone curious about hardware.</value></data>
+<data name="CatalogNotConfigured" xml:space="preserve"><value>The hardware catalog is not ready yet. Selection fields will open when data is added.</value></data>
+<data name="CatalogUnavailable" xml:space="preserve"><value>Hardware data is currently unavailable. Please try again later.</value></data>
+<data name="HardwareCatalog" xml:space="preserve"><value>HARDWARE CATALOG</value></data>
+<data name="CatalogTitle" xml:space="preserve"><value>{0} hardware catalog | PcBenchmark</value></data>
+<data name="CatalogHeading" xml:space="preserve"><value>Explore {0} hardware</value></data>
+<data name="CatalogDescription" xml:space="preserve"><value>Search published hardware by brand or model name.</value></data>
+<data name="ViewDetails" xml:space="preserve"><value>View specifications</value></data>
+<data name="CompareTitle" xml:space="preserve"><value>{0} comparison</value></data>
+<data name="CompareDescription" xml:space="preserve"><value>Select two components to explore their specifications and benchmark measurements taken under matching conditions.</value></data>
+<data name="VersusTitle" xml:space="preserve"><value>{0} vs {1} | PcBenchmark</value></data>
+<data name="FirstHardware" xml:space="preserve"><value>First component</value></data>
+<data name="SecondHardware" xml:space="preserve"><value>Second component</value></data>
+<data name="SelectHardware" xml:space="preserve"><value>Select hardware</value></data>
+<data name="Compare" xml:space="preserve"><value>Compare</value></data>
+<data name="ChooseDifferent" xml:space="preserve"><value>Select two different components to compare.</value></data>
+<data name="Specifications" xml:space="preserve"><value>Specifications</value></data>
+<data name="Specification" xml:space="preserve"><value>Specification</value></data>
+<data name="NotAvailable" xml:space="preserve"><value>Not available</value></data>
+<data name="Cores" xml:space="preserve"><value>Cores</value></data>
+<data name="Threads" xml:space="preserve"><value>Threads</value></data>
+<data name="BaseClock" xml:space="preserve"><value>Base clock</value></data>
+<data name="BoostClock" xml:space="preserve"><value>Boost clock</value></data>
+<data name="Socket" xml:space="preserve"><value>Socket</value></data>
+<data name="Power" xml:space="preserve"><value>Power consumption</value></data>
+<data name="Vram" xml:space="preserve"><value>Video memory (VRAM)</value></data>
+<data name="MemoryBus" xml:space="preserve"><value>Memory bus</value></data>
+<data name="MemoryType" xml:space="preserve"><value>Memory type</value></data>
+<data name="Benchmarks" xml:space="preserve"><value>Benchmark results</value></data>
+<data name="ComparableOnly" xml:space="preserve"><value>Only matching measurements are compared.</value></data>
+<data name="Measurement" xml:space="preserve"><value>Measurement</value></data>
+<data name="PerformanceDifference" xml:space="preserve"><value>Performance difference</value></data>
+<data name="Samples" xml:space="preserve"><value>Samples</value></data>
+<data name="Updated" xml:space="preserve"><value>Last updated</value></data>
+<data name="Measured" xml:space="preserve"><value>Measurement date</value></data>
+<data name="HigherBetter" xml:space="preserve"><value>Higher is better</value></data>
+<data name="LowerBetter" xml:space="preserve"><value>Lower is better</value></data>
+<data name="DifferenceDirection" xml:space="preserve"><value>Second component relative to the first</value></data>
+<data name="BenchmarkCaveat" xml:space="preserve"><value>Results apply to the stated source, sample, date and scenario. Different test conditions may yield different results; these measurements are not a guarantee of overall performance.</value></data>
+<data name="Planned" xml:space="preserve"><value>Planned</value></data>
+<data name="GamePerformance" xml:space="preserve"><value>Gaming performance</value></data>
+<data name="GamePerformanceDescription" xml:space="preserve"><value>This section will support verified measurements by game, resolution and graphics settings. FPS estimates are not available yet.</value></data>
+<data name="DetailTitle" xml:space="preserve"><value>{0} specifications and benchmarks | PcBenchmark</value></data>
+<data name="DetailDescription" xml:space="preserve"><value>Explore published specifications, sourced benchmark measurements and comparison options for {0}.</value></data>
+<data name="Manufacturer" xml:space="preserve"><value>Manufacturer</value></data>
+<data name="Source" xml:space="preserve"><value>Source</value></data>
+<data name="Scenario" xml:space="preserve"><value>Scenario</value></data>
+<data name="Methodology" xml:space="preserve"><value>Methodology version</value></data>
+<data name="ViewSource" xml:space="preserve"><value>View source</value></data>
+<data name="CompareWithOthers" xml:space="preserve"><value>Compare with other hardware</value></data>
+<data name="BuilderTitle" xml:space="preserve"><value>Plan your PC, one component at a time</value></data>
+<data name="BuilderDescription" xml:space="preserve"><value>Choose your core components and assemble a system plan. This initial interface does not calculate compatibility or bottlenecks yet.</value></data>
+<data name="Motherboard" xml:space="preserve"><value>Motherboard</value></data>
+<data name="ReviewSelection" xml:space="preserve"><value>Review selections</value></data>
+<data name="Compatibility" xml:space="preserve"><value>Compatibility analysis</value></data>
+<data name="CompatibilityDescription" xml:space="preserve"><value>An extensible foundation is ready for socket, memory type and power requirements. Actual compatibility rules will be implemented in a later phase.</value></data>
+<data name="NoCompatibilityClaim" xml:space="preserve"><value>Compatibility between selected components has not been verified.</value></data>
+<data name="SelectionReviewed" xml:space="preserve"><value>Selections received. Compatibility has not been evaluated.</value></data>
+<data name="ComingNext" xml:space="preserve"><value>Coming next</value></data>
+<data name="SocketCompatibility" xml:space="preserve"><value>Socket and memory compatibility</value></data>
+<data name="PowerBudget" xml:space="preserve"><value>System power requirements</value></data>
+<data name="BottleneckAnalysis" xml:space="preserve"><value>Bottleneck analysis</value></data>
+<data name="InvalidSelection" xml:space="preserve"><value>The selected component was not found in the catalog.</value></data>
+<data name="AboutTitle" xml:space="preserve"><value>Hardware decisions informed by data</value></data>
+<data name="AboutDescription" xml:space="preserve"><value>PcBenchmark aims to make hardware comparisons clearer and more transparent, starting in Türkiye.</value></data>
+<data name="AboutData" xml:space="preserve"><value>Specifications and performance measurements are stored separately. Benchmark measurements include their source, unit, sample count, scenario, measurement date and update date. Scores and FPS figures are never generated without verified data.</value></data>
+<data name="AboutMethodology" xml:space="preserve"><value>Only results with matching source, measurement type, scenario and methodology version are compared. Unknown specification values are clearly marked as unavailable.</value></data>
+<data name="AboutRoadmap" xml:space="preserve"><value>RAM and SSD comparisons, PC compatibility rules, bottleneck analysis and gaming performance support are planned after CPU and GPU comparisons. Unfinished features are clearly identified.</value></data>
+<data name="ErrorTitle" xml:space="preserve"><value>Something went wrong</value></data>
+<data name="ErrorDescription" xml:space="preserve"><value>Your request could not be completed right now. Please try again later.</value></data>
+<data name="NotFoundTitle" xml:space="preserve"><value>This page was not found</value></data>
+<data name="NotFoundDescription" xml:space="preserve"><value>The address may have changed or this hardware may not be published yet.</value></data>
+<data name="ReturnHome" xml:space="preserve"><value>Return home</value></data>
+<data name="RequestId" xml:space="preserve"><value>Request ID</value></data>
+<data name="LanguageTr" xml:space="preserve"><value>Türkçe</value></data>
+<data name="LanguageEn" xml:space="preserve"><value>English</value></data>
+</root>

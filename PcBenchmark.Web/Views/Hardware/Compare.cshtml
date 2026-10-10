@@ -1,0 +1,29 @@
+@model ComparePage
+@{ var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; var kind = Model.Kind.ToString().ToLowerInvariant(); var leftRows = SpecificationRows.For(Model.Left, Model.Kind); var rightRows = SpecificationRows.For(Model.Right, Model.Kind); }
+<section class="page-heading"><span class="section-kicker">@L["SideBySide"]</span><h1>@L["CompareTitle", kind.ToUpperInvariant()]</h1><p class="muted">@L["CompareDescription"]</p></section>
+<form asp-route="compare" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-left="" asp-route-right="" method="get" class="panel comparison-selector" data-loading-form>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5"><label for="left" class="form-label">@L["FirstHardware"]</label><select id="left" name="left" class="form-select" required disabled="@(Model.Catalog.Items.Count == 0)"><option value="">@L["SelectHardware"]</option>@foreach (var item in Model.Catalog.Items) { <option value="@item.Slug" selected="@(Model.Left?.Slug == item.Slug)">@item.Name</option> }</select></div>
+        <div class="col-md-5"><label for="right" class="form-label">@L["SecondHardware"]</label><select id="right" name="right" class="form-select" required disabled="@(Model.Catalog.Items.Count == 0)"><option value="">@L["SelectHardware"]</option>@foreach (var item in Model.Catalog.Items) { <option value="@item.Slug" selected="@(Model.Right?.Slug == item.Slug)">@item.Name</option> }</select></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit" disabled="@(Model.Catalog.Items.Count < 2)">@L["Compare"]</button></div>
+    </div>
+</form>
+<partial name="_CatalogNotice" model="Model.Catalog.Availability" />
+<section class="page-section"><div class="section-heading"><h2>@L["Specifications"]</h2><span class="pill">@L["SideBySide"]</span></div>
+    <div class="panel p-0 table-responsive"><table class="table comparison-table mb-0"><caption class="visually-hidden">@L["Specifications"]</caption><thead><tr><th scope="col">@L["Specification"]</th><th scope="col">@(Model.Left is null ? L["FirstHardware"] : Model.Left.Brand.Name + " " + Model.Left.Model)</th><th scope="col">@(Model.Right is null ? L["SecondHardware"] : Model.Right.Brand.Name + " " + Model.Right.Model)</th></tr></thead><tbody>
+        @for (var i = 0; i < leftRows.Count; i++) { <tr><th scope="row">@L[leftRows[i].ResourceKey]</th><td>@(leftRows[i].Value ?? L["NotAvailable"])</td><td>@(rightRows[i].Value ?? L["NotAvailable"])</td></tr> }
+    </tbody></table></div>
+</section>
+<section class="page-section"><div class="section-heading"><h2>@L["Benchmarks"]</h2><span class="muted small">@L["ComparableOnly"]</span></div>
+    @if (Model.Benchmarks.Count == 0) { <partial name="_EmptyState" /> }
+    else
+    {
+        <div class="panel p-0 table-responsive"><table class="table comparison-table mb-0"><caption class="visually-hidden">@L["Benchmarks"]</caption><thead><tr><th scope="col">@L["Measurement"]</th><th scope="col">@Model.Left!.Model</th><th scope="col">@Model.Right!.Model</th><th scope="col">@L["PerformanceDifference"]</th></tr></thead><tbody>@foreach (var comparison in Model.Benchmarks)
+        {
+            <tr><th scope="row">@comparison.Left.Metric.Name<small class="d-block muted fw-normal">@comparison.Left.Source.Name · @comparison.Left.Scenario · @comparison.Left.MethodologyVersion</small><small class="d-block muted fw-normal">@comparison.Left.Metric.MeasurementType · @L[comparison.Left.Metric.HigherIsBetter ? "HigherBetter" : "LowerBetter"]</small></th><td>@comparison.Left.Value.ToString("N2") @comparison.Left.Metric.Unit<small class="d-block muted">@L["Samples"]: @comparison.Left.SampleCount · @comparison.Left.MeasuredAt.ToString("d")</small><small class="d-block muted">@L["Updated"]: @comparison.Left.UpdatedAt.ToString("d")</small></td><td>@comparison.Right.Value.ToString("N2") @comparison.Right.Metric.Unit<small class="d-block muted">@L["Samples"]: @comparison.Right.SampleCount · @comparison.Right.MeasuredAt.ToString("d")</small><small class="d-block muted">@L["Updated"]: @comparison.Right.UpdatedAt.ToString("d")</small></td><td><strong class="accent">@(comparison.ImprovementPercent?.ToString("+0.0;-0.0;0.0") ?? L["NotAvailable"])@(comparison.ImprovementPercent is null ? "" : "%")</strong><small class="d-block muted">@L["DifferenceDirection"]</small></td></tr>
+        }</tbody></table></div>
+        <p class="muted small mt-3">@L["BenchmarkCaveat"]</p>
+    }
+</section>
+@if (Model.Kind == HardwareKind.Gpu) { <section class="panel mb-5"><span class="pill">@L["Planned"]</span><h2 class="h4 mt-3">@L["GamePerformance"]</h2><p class="muted mb-0">@L["GamePerformanceDescription"]</p></section> }

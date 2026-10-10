@@ -1,0 +1,102 @@
+@{
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var seo = ViewData["Seo"] as SeoPage;
+    var nonce = Context.Items["CspNonce"] as string;
+}
+<!DOCTYPE html>
+<html lang="@culture" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(seo?.Title ?? "PcBenchmark")</title>
+    <meta name="description" content="@(seo?.Description ?? L["HomeDescription"])" />
+    <meta name="robots" content="@(seo?.Indexable == true ? "index,follow" : "noindex,follow")" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PcBenchmark" />
+    <meta property="og:title" content="@(seo?.Title ?? "PcBenchmark")" />
+    <meta property="og:description" content="@(seo?.Description ?? L["HomeDescription"])" />
+    <meta property="og:locale" content="@(culture == "tr" ? "tr_TR" : "en_US")" />
+    @if (seo?.Canonical is not null)
+    {
+        <link rel="canonical" href="@seo.Canonical" />
+        <meta property="og:url" content="@seo.Canonical" />
+        @if (seo.TurkishUrl is not null && seo.EnglishUrl is not null)
+        {
+            <link rel="alternate" hreflang="tr" href="@seo.TurkishUrl" />
+            <link rel="alternate" hreflang="en" href="@seo.EnglishUrl" />
+            <link rel="alternate" hreflang="x-default" href="@seo.TurkishUrl" />
+        }
+    }
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <script src="~/js/theme-init.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (seo?.StructuredData is not null)
+    {
+        <script type="application/ld+json" nonce="@nonce">@Html.Raw(seo.StructuredData)</script>
+    }
+    @if (seo?.Canonical is not null && seo.Breadcrumbs.Count > 0)
+    {
+        var data = new Dictionary<string, object> {
+            ["@context"] = "https://schema.org", ["@type"] = "BreadcrumbList",
+            ["itemListElement"] = seo.Breadcrumbs.Select((b, i) => new Dictionary<string, object> {
+                ["@type"] = "ListItem", ["position"] = i + 1, ["name"] = b.Label,
+                ["item"] = b.Url is null ? seo.Canonical : new Uri(new Uri(seo.Canonical), b.Url).AbsoluteUri
+            })
+        };
+        <script type="application/ld+json" nonce="@nonce">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(data))</script>
+    }
+</head>
+<body>
+    <a class="skip-link" href="#main">@L["SkipToContent"]</a>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg container py-3" aria-label="@L["MainNavigation"]">
+            <a class="navbar-brand brand" asp-route="home" asp-route-culture="@culture"><span class="brand-mark" aria-hidden="true"><i class="bi bi-cpu"></i></span>Pc<span>Benchmark</span><span class="brand-dot">.</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="@L["ToggleNavigation"]"><i class="bi bi-list" aria-hidden="true"></i></button>
+            <div class="collapse navbar-collapse" id="navigation">
+                <ul class="navbar-nav mx-lg-auto gap-lg-3">
+                    <li class="nav-item"><a class="nav-link" asp-route="compare" asp-route-culture="@culture" asp-route-kind="cpu" asp-route-left="" asp-route-right="">@L["CpuCompare"]</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-route="compare" asp-route-culture="@culture" asp-route-kind="gpu" asp-route-left="" asp-route-right="">@L["GpuCompare"]</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-route="builder" asp-route-culture="@culture">@L["Builder"]</a></li>
+                </ul>
+                <div class="nav-tools d-flex align-items-center gap-2">
+                    <form asp-controller="Language" asp-action="Change" method="post" class="language-picker">
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <button name="culture" value="tr" class="language-button @(culture == "tr" ? "selected" : "")" aria-label="@L["LanguageTr"]" aria-pressed="@(culture == "tr" ? "true" : "false")">TR</button>
+                        <span aria-hidden="true">/</span>
+                        <button name="culture" value="en" class="language-button @(culture == "en" ? "selected" : "")" aria-label="@L["LanguageEn"]" aria-pressed="@(culture == "en" ? "true" : "false")">EN</button>
+                    </form>
+                    <button type="button" id="theme-toggle" class="icon-button" aria-label="@L["ToggleTheme"]" aria-pressed="true"><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main id="main" class="container" tabindex="-1">
+        @if (seo?.Breadcrumbs.Count > 0)
+        {
+            <nav aria-label="@L["Breadcrumb"]" class="mt-4"><ol class="breadcrumb small">
+                @foreach (var crumb in seo.Breadcrumbs)
+                {
+                    if (crumb.Url is null) { <li class="breadcrumb-item active" aria-current="page">@crumb.Label</li> }
+                    else { <li class="breadcrumb-item"><a href="@crumb.Url">@crumb.Label</a></li> }
+                }
+            </ol></nav>
+        }
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row gy-4 py-5">
+                <div class="col-lg-6"><a class="brand" asp-route="home" asp-route-culture="@culture">Pc<span>Benchmark</span><span class="brand-dot">.</span></a><p class="footer-description mt-3">@L["FooterDescription"]</p></div>
+                <div class="col-6 col-lg-3"><h2 class="footer-heading">@L["Explore"]</h2><a asp-route="compare" asp-route-culture="@culture" asp-route-kind="cpu" asp-route-left="" asp-route-right="">@L["CpuCompare"]</a><a asp-route="compare" asp-route-culture="@culture" asp-route-kind="gpu" asp-route-left="" asp-route-right="">@L["GpuCompare"]</a><a asp-route="builder" asp-route-culture="@culture">@L["Builder"]</a></div>
+                <div class="col-6 col-lg-3"><h2 class="footer-heading">@L["Platform"]</h2><a asp-route="about" asp-route-culture="@culture">@L["About"]</a><span class="footer-note">@L["DataTransparency"]</span><span class="footer-note">@L["NoSyntheticScores"]</span></div>
+            </div>
+            <div class="footer-bottom"><span>© @DateTime.UtcNow.Year PcBenchmark</span><span><i class="bi bi-globe2" aria-hidden="true"></i> @L["MadeForHardware"]</span></div>
+        </div>
+    </footer>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

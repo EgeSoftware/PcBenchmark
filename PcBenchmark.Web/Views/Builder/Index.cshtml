@@ -1,0 +1,16 @@
+@model BuilderPage
+@{ var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; var selected = new Dictionary<HardwareKind, string?> { [HardwareKind.Cpu] = Model.Form.Cpu, [HardwareKind.Gpu] = Model.Form.Gpu, [HardwareKind.Ram] = Model.Form.Ram, [HardwareKind.Ssd] = Model.Form.Ssd, [HardwareKind.Motherboard] = Model.Form.Motherboard }; }
+<section class="page-heading"><span class="section-kicker">@L["YourNextBuild"]</span><h1>@L["BuilderTitle"]</h1><p class="muted">@L["BuilderDescription"]</p></section>
+<div class="row g-4 mb-5"><div class="col-lg-8"><form asp-controller="Builder" asp-action="Save" asp-route-culture="@culture" method="post" class="panel" data-loading-form>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    @foreach (var (kind, key, icon) in new[] { (HardwareKind.Cpu, "CpuCategory", "bi-cpu"), (HardwareKind.Gpu, "GpuCategory", "bi-gpu-card"), (HardwareKind.Ram, "RamCategory", "bi-memory"), (HardwareKind.Ssd, "SsdCategory", "bi-device-ssd"), (HardwareKind.Motherboard, "Motherboard", "bi-motherboard") })
+    {
+        <div class="build-row"><span class="category-icon"><i class="bi @icon" aria-hidden="true"></i></span><div class="flex-grow-1"><label for="build-@kind" class="form-label">@L[key]</label><select id="build-@kind" name="@kind" class="form-select" disabled="@(Model.Catalogs[kind].Items.Count == 0)"><option value="">@L["SelectHardware"]</option>@foreach (var item in Model.Catalogs[kind].Items) { <option value="@item.Slug" selected="@(selected[kind] == item.Slug)">@item.Name</option> }</select>
+            @if (Model.Catalogs[kind].Items.Count == 0) { <small class="muted d-block mt-2">@L["EmptyTitle"]</small> }
+        </div></div>
+    }
+    <button type="submit" class="btn btn-primary mt-3" disabled="@(!Model.Catalogs.Values.Any(c => c.Items.Count > 0))">@L["ReviewSelection"] <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+</form></div><aside class="col-lg-4"><div class="panel"><span class="pill">@L["Planned"]</span><h2 class="h4 mt-3">@L["Compatibility"]</h2><p class="muted">@L["CompatibilityDescription"]</p><hr /><p class="small mb-0"><i class="bi bi-info-circle accent" aria-hidden="true"></i> @L["NoCompatibilityClaim"]</p></div>
+@if (Model.Assessment is not null) { <div class="notice mt-3" role="status">@L["SelectionReviewed"]</div> }
+<div class="panel mt-3"><h2 class="h5">@L["ComingNext"]</h2><ul class="roadmap-list"><li>@L["SocketCompatibility"]</li><li>@L["PowerBudget"]</li><li>@L["BottleneckAnalysis"]</li><li>@L["GamePerformance"]</li></ul></div></aside></div>
+<partial name="_CatalogNotice" model="Model.Catalogs.Values.FirstOrDefault(c => c.Availability != CatalogAvailability.Available)?.Availability ?? CatalogAvailability.Available" />

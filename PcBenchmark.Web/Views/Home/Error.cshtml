@@ -1,0 +1,2 @@
+@model ErrorPage
+<section class="error-state"><span class="error-code">@Model.StatusCode</span><h1>@L[Model.StatusCode == 404 ? "NotFoundTitle" : "ErrorTitle"]</h1><p class="muted">@L[Model.StatusCode == 404 ? "NotFoundDescription" : "ErrorDescription"]</p><a class="btn btn-primary" asp-route="home" asp-route-culture="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">@L["ReturnHome"] <i class="bi bi-arrow-right" aria-hidden="true"></i></a><p class="small muted mt-4">@L["RequestId"]: @Model.TraceId</p></section>

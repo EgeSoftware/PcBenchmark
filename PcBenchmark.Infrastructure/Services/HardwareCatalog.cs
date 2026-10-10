@@ -12,6 +12,8 @@ public sealed class EmptyHardwareCatalog : IHardwareCatalog
 {
     public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, CancellationToken cancellationToken)
     { cancellationToken.ThrowIfCancellationRequested(); return Task.FromResult(new CatalogPage(CatalogAvailability.NotConfigured, [])); }
+    public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, IReadOnlyCollection<string>? brands, CancellationToken cancellationToken)
+    { cancellationToken.ThrowIfCancellationRequested(); return Task.FromResult(new CatalogPage(CatalogAvailability.NotConfigured, [])); }
     public Task<CatalogPage> SearchPageAsync(HardwareKind kind, CatalogQuery query, CancellationToken cancellationToken)
     { cancellationToken.ThrowIfCancellationRequested(); var q = query.Normalize(); return Task.FromResult(new CatalogPage(CatalogAvailability.NotConfigured, [], 0, q.Page, q.PageSize)); }
     public Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken)
@@ -83,6 +85,8 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
         }
         catch (SqlException ex) { logger.LogError(ex, "Hardware catalog query failed for {Kind}", kind); return new(CatalogAvailability.Unavailable, []); }
     }
+    public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, IReadOnlyCollection<string>? brands, CancellationToken cancellationToken) =>
+        SearchPageAsync(kind, new CatalogQuery(query, PageSize: 100), cancellationToken);
     public async Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken) =>
         await FullQuery().SingleOrDefaultAsync(h => h.IsPublished && h.Kind == kind && h.Slug == slug, cancellationToken);
     public async Task<IReadOnlyList<ComparisonLink>> PopularAsync(CancellationToken cancellationToken)

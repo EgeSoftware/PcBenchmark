@@ -65,7 +65,7 @@ public sealed class HardwareController(IHardwareCatalog catalog, SeoService seo,
             new Dictionary<string, object?> { ["@context"] = "https://schema.org", ["@type"] = "Product", ["name"] = name,
                 ["brand"] = new { name = h.Brand.Name }, ["manufacturer"] = h.Manufacturer == null ? null : new { name = h.Manufacturer.Name },
                 ["url"] = seo.Absolute(Request.Path) });
-        var alternatives = await catalog.SearchAsync(type, null, cancellationToken);
+        var alternatives = await catalog.SearchAsync(type, null, null, cancellationToken);
         return View(new DetailPage(h, alternatives.Items.Where(x => x.Id != h.Id).Take(6).ToList()));
     }
     [HttpGet("{culture:regex(^tr$|^en$)}/compare/{kind:regex(^cpu$|^gpu$)}/{left?}/{right?}", Name = "compare")]

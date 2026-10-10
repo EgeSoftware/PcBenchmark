@@ -18,7 +18,7 @@ public sealed class BuilderController(IHardwareCatalog catalog, ICompatibilitySe
     private async Task<IActionResult> RenderAsync(BuildForm form, bool submitted, CancellationToken cancellationToken)
     {
         var catalogs = new Dictionary<HardwareKind, CatalogPage>();
-        foreach (var kind in Enum.GetValues<HardwareKind>()) catalogs[kind] = await catalog.SearchAsync(kind, null, cancellationToken);
+        foreach (var kind in Enum.GetValues<HardwareKind>()) catalogs[kind] = await catalog.SearchAsync(kind, null, null, cancellationToken);
         var selected = new Dictionary<HardwareKind, Hardware?>();
         foreach (var (kind, slug) in new[] { (HardwareKind.Cpu, form.Cpu), (HardwareKind.Gpu, form.Gpu), (HardwareKind.Ram, form.Ram),
             (HardwareKind.Ssd, form.Ssd), (HardwareKind.Motherboard, form.Motherboard) })

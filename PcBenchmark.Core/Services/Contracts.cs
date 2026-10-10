@@ -33,6 +33,7 @@ public interface IHardwareCatalog
     Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, CancellationToken cancellationToken);
     Task<CatalogPage> SearchPageAsync(HardwareKind kind, CatalogQuery query, CancellationToken cancellationToken) =>
         SearchAsync(kind, query.Search, cancellationToken);
+    Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, IReadOnlyCollection<string>? brands, CancellationToken cancellationToken);
     Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken);
     Task<IReadOnlyList<ComparisonLink>> PopularAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<Hardware>> IndexableAsync(CancellationToken cancellationToken);

@@ -25,14 +25,11 @@ else
             @if (item.Benchmark is { } benchmark)
             {
                 <p class="small mb-1">@L["SourceScore"]: <strong>@benchmark.Value.ToString("N2")</strong> @benchmark.Unit</p>
-                <p class="muted small">@L["Rank"]: @(benchmark.Rank?.ToString() ?? L["NotAvailable"]) Â· @L["Samples"]: @(benchmark.Samples?.ToString("N0") ?? L["NotAvailable"])</p>
+                <p class="muted small">@L["Rank"]: @(benchmark.Rank?.ToString() ?? L["NotAvailable"]) · @L["Samples"]: @(benchmark.Samples?.ToString("N0") ?? L["NotAvailable"])</p>
                 <span class="muted small d-block">@benchmark.SourceName</span>
                 @if (Uri.TryCreate(benchmark.SourceUrl, UriKind.Absolute, out var sourceUrl) && sourceUrl.Scheme == "https") { <a href="@sourceUrl.AbsoluteUri" target="_blank" rel="noopener noreferrer" class="small">@L["ViewSource"]</a> }
             }
-            @if (Model.Kind is HardwareKind.Cpu or HardwareKind.Gpu) {
-                <div class="hardware-card-actions"><a asp-route="detail" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-slug="@item.Slug" class="card-link">@L["ViewDetails"] <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                <button type="button" class="btn btn-outline-secondary" data-compare-add data-id="@item.Id" data-slug="@item.Slug" data-name="@item.Name" data-kind="@kind" aria-pressed="false">@L["Compare"]</button></div>
-            }
+            @if (Model.Kind is HardwareKind.Cpu or HardwareKind.Gpu) { <div class="hardware-card-actions"><a asp-route="detail" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-slug="@item.Slug" class="card-link">@L["ViewDetails"] <i class="bi bi-arrow-right" aria-hidden="true"></i></a><button type="button" class="btn btn-outline-secondary" data-compare-add data-id="@item.Id" data-slug="@item.Slug" data-name="@item.Name" data-kind="@kind" aria-pressed="false">@L["Compare"]</button></div> }
             else { <a asp-route="builder" asp-route-culture="@culture" class="card-link">@L["OpenBuilder"]</a> }
         </article></div>
     }</div>

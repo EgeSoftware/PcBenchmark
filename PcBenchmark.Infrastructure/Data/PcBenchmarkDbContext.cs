@@ -19,6 +19,12 @@ public sealed class PcBenchmarkDbContext(DbContextOptions<PcBenchmarkDbContext> 
     public DbSet<StorageFieldObservation> StorageFieldObservations => Set<StorageFieldObservation>();
     public DbSet<HddSpecification> HddSpecifications => Set<HddSpecification>();
     public DbSet<UsbSpecification> UsbSpecifications => Set<UsbSpecification>();
+    public DbSet<MotherboardSpecification> MotherboardSpecifications => Set<MotherboardSpecification>();
+    public DbSet<PowerSupplySpecification> PowerSupplySpecifications => Set<PowerSupplySpecification>();
+    public DbSet<CaseSpecification> CaseSpecifications => Set<CaseSpecification>();
+    public DbSet<CpuCoolerSpecification> CpuCoolerSpecifications => Set<CpuCoolerSpecification>();
+    public DbSet<HardwareSpecificationEvidence> HardwareSpecificationEvidence => Set<HardwareSpecificationEvidence>();
+    public DbSet<HardwareSpecificationProductReference> HardwareSpecificationProductReferences => Set<HardwareSpecificationProductReference>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -118,5 +124,6 @@ public sealed class PcBenchmarkDbContext(DbContextOptions<PcBenchmarkDbContext> 
         });
         CsvImportConfiguration.Configure(b);
         StorageEvidenceConfiguration.Configure(b);
+        HardwareExpansionConfiguration.Configure(b);
     }
 }

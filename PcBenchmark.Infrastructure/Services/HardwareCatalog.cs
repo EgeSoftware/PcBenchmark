@@ -25,7 +25,8 @@ public sealed class EmptyHardwareCatalog : IHardwareCatalog
 }
 
 public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache, ILogger<HardwareCatalog> logger,
-    CatalogVisibilityPolicy? policy = null, StorageEvidenceVisibility? storageEvidence = null) : IHardwareCatalog
+    CatalogVisibilityPolicy? policy = null, StorageEvidenceVisibility? storageEvidence = null,
+    HardwareExpansionOptions? expansion = null) : IHardwareCatalog
 {
     private readonly CatalogVisibilityPolicy visibility = policy ?? new();
     public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, CancellationToken cancellationToken) =>
@@ -38,7 +39,9 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
         var term = request.Search;
         // Cache bounded category lists only; user-generated search terms do not grow the cache.
         var key = $"catalog:{kind}:{visibility.CacheScope}";
-        var cacheable = term == null && request is { Page: 1, PageSize: 100, BrandId: null, Sort: "az" };
+        // Revocable first-party permissions must be rechecked for each new-category request.
+        var cacheable = !HardwareExpansionRules.Kinds.Contains(kind) && term == null
+            && request is { Page: 1, PageSize: 100, BrandId: null, Sort: "az" };
         if (cacheable && cache.TryGetValue<CatalogPage>(key, out var cached) && cached is not null) return cached;
         try
         {
@@ -97,6 +100,13 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
     public async Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken)
     {
         var hardware = await FullQuery().SingleOrDefaultAsync(h => h.IsPublished && h.Kind == kind && h.Slug == slug, cancellationToken);
+        if (hardware != null && expansion?.ReadApprovedSchema == true)
+        {
+            if (kind == HardwareKind.Motherboard) hardware.Motherboard = await db.MotherboardSpecifications.AsNoTracking().SingleOrDefaultAsync(x => x.HardwareId == hardware.Id, cancellationToken);
+            if (kind == HardwareKind.PowerSupply) hardware.PowerSupply = await db.PowerSupplySpecifications.AsNoTracking().SingleOrDefaultAsync(x => x.HardwareId == hardware.Id, cancellationToken);
+            if (kind == HardwareKind.Case) hardware.Case = await db.CaseSpecifications.AsNoTracking().SingleOrDefaultAsync(x => x.HardwareId == hardware.Id, cancellationToken);
+            if (kind == HardwareKind.CpuCooler) hardware.CpuCooler = await db.CpuCoolerSpecifications.AsNoTracking().SingleOrDefaultAsync(x => x.HardwareId == hardware.Id, cancellationToken);
+        }
         if (hardware != null && storageEvidence?.Enabled == true && kind is HardwareKind.Ram or HardwareKind.Ssd or HardwareKind.Hdd or HardwareKind.Usb)
         {
             hardware.StorageFields = await db.StorageFieldObservations.AsNoTracking().Include(o => o.Source)
@@ -139,9 +149,31 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
             .OrderBy(h => h.Id).Take(24998)
             .Select(h => new Hardware { Id = h.Id, Slug = h.Slug, Model = h.Model, Kind = h.Kind, UpdatedAt = h.UpdatedAt })
             .ToListAsync(cancellationToken);
-    private IQueryable<Hardware> PublicHardware() => db.Hardware.AsNoTracking().Where(h => h.IsPublished
-        && !db.HardwareExternalReferences.Any(r => r.HardwareId == h.Id && r.Source.Name == HardwareContent.DevelopmentOnlySource)
-        && !h.Benchmarks.Any(r => r.Source.Name == HardwareContent.DevelopmentOnlySource));
+    private IQueryable<Hardware> PublicHardware()
+    {
+        var rows = db.Hardware.AsNoTracking().Where(h => h.IsPublished
+            && !db.HardwareExternalReferences.Any(r => r.HardwareId == h.Id && r.Source.Name == HardwareContent.DevelopmentOnlySource)
+            && !h.Benchmarks.Any(r => r.Source.Name == HardwareContent.DevelopmentOnlySource));
+        if (expansion?.ReadApprovedSchema == true)
+        {
+            var now = DateTimeOffset.UtcNow;
+            rows = rows.Where(h => !db.HardwareSpecificationProductReferences.Any(r => r.HardwareId == h.Id
+                && (!r.Source.ImportAllowed || !r.Source.CommercialReuseVerified || !r.Source.UpstreamRightsVerified
+                    || r.Source.PermissionReference == null || r.Source.PermissionReference == ""
+                    || r.Source.RightsReviewedAt == null || r.Source.Name == HardwareContent.DevelopmentOnlySource)));
+            if (db.Database.IsSqlServer())
+                rows = rows.Where(h => !db.HardwareSpecificationProductReferences.Any(r => r.HardwareId == h.Id
+                    && (r.Source.RightsReviewedAt <= DateTimeOffset.UnixEpoch || r.Source.RightsReviewedAt > now)));
+            else
+            {
+                // SQLite cannot compare DateTimeOffset in SQL; test/local providers resolve only the small source registry.
+                var invalidSources = db.SpecificationDataSources.AsNoTracking().AsEnumerable()
+                    .Where(s => !HardwareExpansionRules.RightsApproved(s)).Select(s => s.Id).ToArray();
+                rows = rows.Where(h => !db.HardwareSpecificationProductReferences.Any(r => r.HardwareId == h.Id && invalidSources.Contains(r.SourceId)));
+            }
+        }
+        return rows;
+    }
     private IQueryable<Hardware> VisibleHardware() => visibility.AllowDevelopmentSource
         ? db.Hardware.AsNoTracking().Where(h => h.IsPublished) : PublicHardware();
     private IQueryable<Hardware> OrderRows(IQueryable<Hardware> rows, HardwareKind kind, string sort)
@@ -173,7 +205,7 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
     }
     private IQueryable<Hardware> FullQuery() => VisibleHardware().AsSplitQuery()
         .Include(h => h.Brand).Include(h => h.Manufacturer).Include(h => h.Translations)
-        .Include(h => h.Cpu).Include(h => h.Gpu).Include(h => h.Ram).Include(h => h.Ssd).Include(h => h.Motherboard)
+        .Include(h => h.Cpu).Include(h => h.Gpu).Include(h => h.Ram).Include(h => h.Ssd)
         .Include(h => h.Benchmarks.Where(r => r.ExternalReferenceId == null
             || !db.BenchmarkResults.Any(newer => newer.ExternalReferenceId == r.ExternalReferenceId && newer.Id > r.Id))).ThenInclude(r => r.Source)
         .Include(h => h.Benchmarks.Where(r => r.ExternalReferenceId == null

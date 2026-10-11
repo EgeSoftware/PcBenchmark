@@ -70,10 +70,17 @@ public static class BenchmarkComparer
 
 public sealed record BuildSelection(Hardware? Cpu, Hardware? Gpu, Hardware? Ram, Hardware? Ssd, Hardware? Motherboard)
 {
+    public Hardware? PowerSupply { get; init; }
+    public Hardware? Case { get; init; }
+    public Hardware? CpuCooler { get; init; }
     public IReadOnlyList<Hardware> Rams { get; init; } = [];
     public IReadOnlyList<Hardware> Ssds { get; init; } = [];
     public IReadOnlyList<Hardware> Hdds { get; init; } = [];
     public CompatibilityFacts Facts { get; init; } = new();
+}
+public interface ICompatibilityFactsProvider
+{
+    Task<CompatibilityFacts> ResolveAsync(BuildSelection selection, CancellationToken cancellationToken);
 }
 public enum CompatibilityStatus { NotEvaluated, Unknown, Compatible, Incompatible }
 public sealed record CompatibilityCheck(string Key, CompatibilityStatus Status);

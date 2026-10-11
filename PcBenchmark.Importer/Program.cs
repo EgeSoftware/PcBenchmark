@@ -14,6 +14,11 @@ internal static class ImportConsole
     internal static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
     public static async Task<int> RunAsync(string[] args)
     {
+        if (args.Contains("--hardware-expansion-dry-run"))
+        {
+            if (args[0] != "--hardware-expansion-dry-run") { Console.Error.WriteLine("Hardware expansion mode must be first."); return 2; }
+            return await HardwareExpansionConsole.RunAsync(args);
+        }
         if (args.Contains("--storage-spec-dry-run"))
         {
             if (args[0] != "--storage-spec-dry-run") { Console.Error.WriteLine("Storage specification mode must be first."); return 2; }
@@ -40,6 +45,7 @@ internal static class ImportConsole
             Console.WriteLine("PcBenchmark.Importer --dry-run|--import --input <folder> [--report <folder>] [--batch-size 1..1000] [--reviewed-identities <json-array-file>] [--publish] [--confirm-import]");
             Console.WriteLine("--import requires --confirm-import. Default publication is false. No command applies migrations.");
             Console.WriteLine("PcBenchmark.Importer --storage-spec-dry-run --manifest <local-inputs.json> [--report outputs/storage-stage6] (read-only, no network/import)");
+            Console.WriteLine("PcBenchmark.Importer --hardware-expansion-dry-run --manifest <local-inputs.json> [--report outputs/hardware-stage8] (local snapshots, SELECT only, no network/import/migration)");
             Console.WriteLine("PcBenchmark.Importer --cpu-spec-dry-run [--evidence <reviewed-json>] [--report <folder>] (read-only, no network collection)");
             Console.WriteLine("PcBenchmark.Importer --cpu-dataset-dry-run --dataset <local-json> --source-commit <sha> [--report <folder>] (CPU only, read-only, no network/import)");
             Console.WriteLine("PcBenchmark.Importer --storage-publication-dry-run|--publish-storage-development --input <original-csv-folder> [--report <folder>] (only reviewed RAM/SSD/HDD/USB IsPublished changes; Development only)");

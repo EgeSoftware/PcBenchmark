@@ -32,14 +32,16 @@ public static class PcBuildSlots
 {
     public static readonly IReadOnlyDictionary<string, HardwareKind> Supported = new Dictionary<string, HardwareKind>
     { ["cpu"] = HardwareKind.Cpu, ["gpu"] = HardwareKind.Gpu, ["ram"] = HardwareKind.Ram,
-      ["ssd"] = HardwareKind.Ssd, ["hdd"] = HardwareKind.Hdd };
+      ["ssd"] = HardwareKind.Ssd, ["hdd"] = HardwareKind.Hdd, ["motherboard"] = HardwareKind.Motherboard,
+      ["psu"] = HardwareKind.PowerSupply, ["case"] = HardwareKind.Case, ["cooler"] = HardwareKind.CpuCooler };
     public static readonly string[] All = ["cpu", "gpu", "motherboard", "ram", "ssd", "hdd", "psu", "case", "cooler"];
     public static string ShareQuery(PcBuildState state)
     {
-        if (!state.HasValidShape() || state.Motherboard != null || state.Psu != null || state.Case != null || state.Cooler != null)
+        if (!state.HasValidShape())
             throw new ArgumentException("Invalid or unsupported build state.");
         var parts = new List<string> { "v=1" };
-        foreach (var (slot, id) in new[] { ("cpu", state.Cpu), ("gpu", state.Gpu) })
+        foreach (var (slot, id) in new[] { ("cpu", state.Cpu), ("gpu", state.Gpu), ("motherboard", state.Motherboard),
+            ("psu", state.Psu), ("case", state.Case), ("cooler", state.Cooler) })
             if (id.HasValue) parts.Add($"{slot}={id.Value}");
         foreach (var (slot, ids) in new[] { ("ram", state.Ram), ("ssd", state.Ssd), ("hdd", state.Hdd) })
             foreach (var id in ids) parts.Add($"{slot}={id}");

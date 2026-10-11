@@ -1,0 +1,17 @@
+{
+  "reviewDate": "2026-10-11",
+  "rightsHolder": "Noctua / Rascom Computerdistribution Ges.m.b.H.",
+  "licenseUrl": "https://www.noctua.at/en/legal-information",
+  "corroboratingUrl": "https://www.noctua.at/en/press",
+  "licenseExcerpt": "Noctua as copyright holder grants, until cancelled, the royalty-free, non-exclusive permission to use all photos, texts",
+  "reviewConclusion": "The first-party terms grant use of Noctua-created texts and assets without a non-commercial limitation. Only technical text from the four reviewed Noctua-authored product pages is approved. Third-party reviews, retailer data, images, logos and benchmarks are excluded. Permission is revocable and must be rechecked before future source updates.",
+  "attribution": "Source: Noctua / Rascom Computerdistribution Ges.m.b.H.; official specification pages and legal-information terms; reviewed 2026-10-11. Scalar/list projection only; unknown fields remain null.",
+  "identityMethod": "Exact manufacturer product/model code, variant-specific specification URL, and the manufacturer's EAN. No separate numeric MPN is fabricated; the exact published product code is retained as the part-number identity. EAN is retained in the source product ID and review evidence.",
+  "retrievalMethod": "Primary manufacturer pages were read through the browser research tool. A subsequent direct HTTP archival request returned 429; it was stopped without retry/bypass. Hashes of this normalized review/snapshot are internal fingerprints, not hashes of downloaded manufacturer HTML.",
+  "products": [
+    { "model": "NH-D15 G2", "productCode": "NH-D15 G2", "ean": "9010018000405", "slug": "noctua-nh-d15-g2", "sourceUrl": "https://www.noctua.at/en/products/nh-d15-g2/specifications", "heightMm": 168, "fanSizeMm": 140, "fanCount": 2, "supportedSockets": ["AM5", "AM4", "LGA1700", "LGA1851", "LGA1954", "LGA1156", "LGA1155", "LGA1150", "LGA1151", "LGA1200"] },
+    { "model": "NH-U12A", "productCode": "NH-U12A", "ean": "9010018000160", "slug": "noctua-nh-u12a", "sourceUrl": "https://www.noctua.at/en/products/nh-u12a/specifications", "heightMm": 158, "fanSizeMm": 120, "fanCount": 2, "supportedSockets": ["AM5", "AM4", "LGA1700", "LGA1851", "LGA1954", "LGA1156", "LGA1155", "LGA1150", "LGA1151", "LGA1200"] },
+    { "model": "NH-U12S", "productCode": "NH-U12S", "ean": "4716123314943", "slug": "noctua-nh-u12s", "sourceUrl": "https://www.noctua.at/en/products/nh-u12s/specifications", "heightMm": 158, "fanSizeMm": 120, "fanCount": 1, "supportedSockets": ["AM5", "AM4", "LGA1700", "LGA1851", "LGA1954", "LGA1156", "LGA1155", "LGA1150", "LGA1151", "LGA1200"] },
+    { "model": "NH-L9a-AM5", "productCode": "NH-L9a-AM5", "ean": "9010018000344", "slug": "noctua-nh-l9a-am5", "sourceUrl": "https://www.noctua.at/en/products/nh-l9a-am5/specifications", "heightMm": 37, "fanSizeMm": 92, "fanCount": 1, "supportedSockets": ["AM5"] }
+  ]
+}

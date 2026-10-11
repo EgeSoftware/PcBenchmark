@@ -51,7 +51,7 @@ public sealed class PcBuilderTests
     }
 
     [Theory]
-    [InlineData("usb")][InlineData("motherboard")][InlineData("psu")][InlineData("0")][InlineData("Cpu")]
+    [InlineData("usb")][InlineData("0")][InlineData("Cpu")]
     public async Task SearchRejectsUnsupportedOrNumericKinds(string kind)
     {
         using var fixture = new WebFixture(); using var client = fixture.CreateClient();
@@ -187,7 +187,8 @@ public sealed class PcBuilderTests
     public async Task VerifiedChecksPassButDoNotCertifyWholeSystem()
     {
         var result = await new VerifiedCompatibilityService().AssessAsync(Complete(), default);
-        Assert.All(result.Checks!, c => Assert.Equal(CompatibilityStatus.Compatible, c.Status));
+        Assert.All(result.Checks!.Where(c => c.Key is not ("BuildCheckCoolerSocket" or "BuildCheckPsuCase")), c => Assert.Equal(CompatibilityStatus.Compatible, c.Status));
+        Assert.All(result.Checks!.Where(c => c.Key is "BuildCheckCoolerSocket" or "BuildCheckPsuCase"), c => Assert.Equal(CompatibilityStatus.NotEvaluated, c.Status));
         Assert.Equal(CompatibilityStatus.Unknown, result.Status);
     }
     [Theory]

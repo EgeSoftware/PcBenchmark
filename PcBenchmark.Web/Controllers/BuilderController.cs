@@ -55,10 +55,11 @@ public sealed class BuilderController(IHardwareCatalog catalog, IPcBuildService 
                 !PcBuildSlots.Supported.ContainsKey(q["slot"].ToString())) return false;
             state = q["slot"].ToString() switch
             { "cpu" => new() { Cpu = id }, "gpu" => new() { Gpu = id }, "ram" => new() { Ram = [id] },
-              "ssd" => new() { Ssd = [id] }, "hdd" => new() { Hdd = [id] }, _ => new() };
+              "ssd" => new() { Ssd = [id] }, "hdd" => new() { Hdd = [id] }, "motherboard" => new() { Motherboard = id },
+              "psu" => new() { Psu = id }, "case" => new() { Case = id }, "cooler" => new() { Cooler = id }, _ => new() };
             addition = true; return true;
         }
-        if (q.Keys.Any(key => key is not ("v" or "cpu" or "gpu" or "ram" or "ssd" or "hdd"))) return false;
+        if (q.Keys.Any(key => key != "v" && !PcBuildSlots.Supported.ContainsKey(key))) return false;
         if (q.ContainsKey("v") && (q["v"].Count != 1 || q["v"] != "1")) return false;
         bool Read(string key, int max, out int[] ids)
         {
@@ -73,9 +74,13 @@ public sealed class BuilderController(IHardwareCatalog catalog, IPcBuildService 
             ids = found.ToArray(); return true;
         }
         if (!Read("cpu", 1, out var cpu) || !Read("gpu", 1, out var gpu) || !Read("ram", 4, out var ram)
-            || !Read("ssd", 8, out var ssd) || !Read("hdd", 8, out var hdd)) return false;
+            || !Read("ssd", 8, out var ssd) || !Read("hdd", 8, out var hdd)
+            || !Read("motherboard", 1, out var board) || !Read("psu", 1, out var psu)
+            || !Read("case", 1, out var enclosure) || !Read("cooler", 1, out var cooler)) return false;
         state = new() { Cpu = cpu.Length == 0 ? null : cpu[0], Gpu = gpu.Length == 0 ? null : gpu[0],
-            Ram = ram, Ssd = ssd, Hdd = hdd };
+            Ram = ram, Ssd = ssd, Hdd = hdd, Motherboard = board.Length == 0 ? null : board[0],
+            Psu = psu.Length == 0 ? null : psu[0], Case = enclosure.Length == 0 ? null : enclosure[0],
+            Cooler = cooler.Length == 0 ? null : cooler[0] };
         return state.HasValidShape();
     }
 }

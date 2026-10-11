@@ -425,3 +425,11 @@ FodyWeavers.xsd
 
 # Stage 7 local runtime verification artifacts
 /outputs/builder-stage7/
+
+# Stage 8 derived local identity reports; raw third-party snapshots stay in temporary storage.
+/outputs/hardware-stage8/
+/outputs/hardware-stage8-tests/
+
+# Stage 8B local SQL migration/backup verification artifacts.
+/outputs/hardware-stage8b/
+/outputs/hardware-stage8b-tests/

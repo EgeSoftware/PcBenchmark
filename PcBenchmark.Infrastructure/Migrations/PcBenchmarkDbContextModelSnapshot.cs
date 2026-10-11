@@ -241,6 +241,79 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.ToTable("Brands");
                 });
 
+            modelBuilder.Entity("PcBenchmark.Core.Models.CaseSpecification", b =>
+                {
+                    b.Property<int>("HardwareId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DriveBays25")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DriveBays35")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxCpuCoolerHeightMm")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxGpuLengthMm")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxPsuLengthMm")
+                        .HasColumnType("int");
+
+                    b.PrimitiveCollection<string>("RadiatorSupport")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.PrimitiveCollection<string>("SupportedMotherboardFormFactors")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.PrimitiveCollection<string>("SupportedPsuFormFactors")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("HardwareId");
+
+                    b.ToTable("CaseSpecifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CaseSpecifications_Values", "([MaxGpuLengthMm] IS NULL OR [MaxGpuLengthMm] > 0) AND ([MaxCpuCoolerHeightMm] IS NULL OR [MaxCpuCoolerHeightMm] > 0) AND ([MaxPsuLengthMm] IS NULL OR [MaxPsuLengthMm] > 0) AND ([DriveBays25] IS NULL OR [DriveBays25] >= 0) AND ([DriveBays35] IS NULL OR [DriveBays35] >= 0)");
+                        });
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.CpuCoolerSpecification", b =>
+                {
+                    b.Property<int>("HardwareId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CoolerType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("FanCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FanSizeMm")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HeightMm")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("NoiseLevelDb")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<int?>("RadiatorSizeMm")
+                        .HasColumnType("int");
+
+                    b.PrimitiveCollection<string>("SupportedSockets")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("HardwareId");
+
+                    b.ToTable("CpuCoolerSpecifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CpuCoolerSpecifications_Values", "([HeightMm] IS NULL OR [HeightMm] > 0) AND ([RadiatorSizeMm] IS NULL OR [RadiatorSizeMm] > 0) AND ([FanSizeMm] IS NULL OR [FanSizeMm] > 0) AND ([FanCount] IS NULL OR [FanCount] > 0) AND ([NoiseLevelDb] IS NULL OR [NoiseLevelDb] >= 0)");
+                        });
+                });
+
             modelBuilder.Entity("PcBenchmark.Core.Models.CpuSpecification", b =>
                 {
                     b.Property<int>("HardwareId")
@@ -444,6 +517,113 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.ToTable("HardwarePartNumbers");
                 });
 
+            modelBuilder.Entity("PcBenchmark.Core.Models.HardwareSpecificationEvidence", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Field")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("HardwareId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IdentityEvidence")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTimeOffset>("ObservedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ProductId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ValueJson")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("VerificationReference")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("Verified")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceId");
+
+                    b.HasIndex("HardwareId", "SourceId", "ProductId", "Field")
+                        .IsUnique();
+
+                    b.ToTable("HardwareSpecificationEvidence", (string)null);
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.HardwareSpecificationProductReference", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("HardwareId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NormalizedBrand")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NormalizedModel")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.PrimitiveCollection<string>("PartNumbers")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProductId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Variant")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HardwareId");
+
+                    b.HasIndex("SourceId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("HardwareSpecificationProductReferences");
+                });
+
             modelBuilder.Entity("PcBenchmark.Core.Models.HardwareTranslation", b =>
                 {
                     b.Property<int>("HardwareId")
@@ -529,21 +709,54 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.Property<int>("HardwareId")
                         .HasColumnType("int");
 
+                    b.Property<string>("BiosCompatibilityInformation")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Chipset")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("FormFactor")
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
+
+                    b.Property<int?>("M2SlotCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaximumMemoryGb")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MemorySlotCount")
+                        .HasColumnType("int");
 
                     b.Property<string>("MemoryType")
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<string>("PcieVersion")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("SataPortCount")
+                        .HasColumnType("int");
+
                     b.Property<string>("Socket")
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.PrimitiveCollection<string>("SupportedMemorySpeeds")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("WifiSupport")
+                        .HasColumnType("bit");
+
                     b.HasKey("HardwareId");
 
-                    b.ToTable("MotherboardSpecification");
+                    b.ToTable("MotherboardSpecification", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MotherboardSpecification_Values", "([MemorySlotCount] IS NULL OR [MemorySlotCount] > 0) AND ([MaximumMemoryGb] IS NULL OR [MaximumMemoryGb] > 0) AND ([M2SlotCount] IS NULL OR [M2SlotCount] >= 0) AND ([SataPortCount] IS NULL OR [SataPortCount] >= 0)");
+                        });
                 });
 
             modelBuilder.Entity("PcBenchmark.Core.Models.PopularComparison", b =>
@@ -578,6 +791,47 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.ToTable("PopularComparisons", null, t =>
                         {
                             t.HasCheckConstraint("CK_Comparison_DifferentHardware", "[LeftHardwareId] <> [RightHardwareId]");
+                        });
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.PowerSupplySpecification", b =>
+                {
+                    b.Property<int>("HardwareId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AtxVersion")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("EfficiencyCertification")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("FormFactor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("LengthMm")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Modularity")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool?>("Pcie12VhpwrSupport")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("PcieConnectorCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RatedPowerWatts")
+                        .HasColumnType("int");
+
+                    b.HasKey("HardwareId");
+
+                    b.ToTable("PowerSupplySpecifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PowerSupplySpecifications_Values", "([RatedPowerWatts] IS NULL OR [RatedPowerWatts] > 0) AND ([LengthMm] IS NULL OR [LengthMm] > 0) AND ([PcieConnectorCount] IS NULL OR [PcieConnectorCount] >= 0)");
                         });
                 });
 
@@ -871,6 +1125,24 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.Navigation("Source");
                 });
 
+            modelBuilder.Entity("PcBenchmark.Core.Models.CaseSpecification", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.Hardware", null)
+                        .WithOne()
+                        .HasForeignKey("PcBenchmark.Core.Models.CaseSpecification", "HardwareId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.CpuCoolerSpecification", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.Hardware", null)
+                        .WithOne()
+                        .HasForeignKey("PcBenchmark.Core.Models.CpuCoolerSpecification", "HardwareId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PcBenchmark.Core.Models.CpuSpecification", b =>
                 {
                     b.HasOne("PcBenchmark.Core.Models.Hardware", null)
@@ -937,6 +1209,40 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.Navigation("ExternalReference");
                 });
 
+            modelBuilder.Entity("PcBenchmark.Core.Models.HardwareSpecificationEvidence", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.Hardware", null)
+                        .WithMany()
+                        .HasForeignKey("HardwareId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PcBenchmark.Core.Models.SpecificationDataSource", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.HardwareSpecificationProductReference", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.Hardware", null)
+                        .WithMany()
+                        .HasForeignKey("HardwareId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PcBenchmark.Core.Models.SpecificationDataSource", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Source");
+                });
+
             modelBuilder.Entity("PcBenchmark.Core.Models.HardwareTranslation", b =>
                 {
                     b.HasOne("PcBenchmark.Core.Models.Hardware", null)
@@ -981,6 +1287,15 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.Navigation("Left");
 
                     b.Navigation("Right");
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.PowerSupplySpecification", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.Hardware", null)
+                        .WithOne()
+                        .HasForeignKey("PcBenchmark.Core.Models.PowerSupplySpecification", "HardwareId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PcBenchmark.Core.Models.RamSpecification", b =>

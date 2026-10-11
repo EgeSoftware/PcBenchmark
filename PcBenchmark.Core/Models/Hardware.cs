@@ -1,6 +1,6 @@
 namespace PcBenchmark.Core.Models;
 
-public enum HardwareKind { Cpu, Gpu, Ram, Ssd, Motherboard, Hdd, Usb }
+public enum HardwareKind { Cpu = 0, Gpu = 1, Ram = 2, Ssd = 3, Motherboard = 4, Hdd = 5, Usb = 6, PowerSupply = 7, Case = 8, CpuCooler = 9 }
 
 public sealed class Manufacturer
 {
@@ -31,6 +31,12 @@ public sealed class Hardware
     public RamSpecification? Ram { get; set; }
     public SsdSpecification? Ssd { get; set; }
     public MotherboardSpecification? Motherboard { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public PowerSupplySpecification? PowerSupply { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public CaseSpecification? Case { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public CpuCoolerSpecification? CpuCooler { get; set; }
     public List<BenchmarkResult> Benchmarks { get; set; } = [];
     public List<HardwareTranslation> Translations { get; set; } = [];
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
@@ -90,4 +96,13 @@ public sealed class MotherboardSpecification
     public string? Socket { get; set; }
     public string? MemoryType { get; set; }
     public string? FormFactor { get; set; }
+    public string? Chipset { get; set; }
+    public int? MemorySlotCount { get; set; }
+    public int? MaximumMemoryGb { get; set; }
+    public int[]? SupportedMemorySpeeds { get; set; }
+    public string? PcieVersion { get; set; }
+    public int? M2SlotCount { get; set; }
+    public int? SataPortCount { get; set; }
+    public bool? WifiSupport { get; set; }
+    public string? BiosCompatibilityInformation { get; set; }
 }

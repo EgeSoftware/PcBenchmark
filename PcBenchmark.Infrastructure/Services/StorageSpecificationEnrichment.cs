@@ -207,7 +207,8 @@ public sealed class StorageSpecificationEnrichment(PcBenchmarkDbContext db)
     private async Task<bool> EvidenceTablesExistAsync(CancellationToken ct) => await EvidenceTableCountAsync(ct) == 4;
     private async Task<StorageDatabaseAudit> AuditAsync(CancellationToken ct)
     {
-        var hardware = await db.Hardware.AsNoTracking().OrderBy(h => h.Id).Select(h => new { h.Id, h.BrandId, Brand = h.Brand.Name, h.ManufacturerId, h.Kind, h.Model, h.Slug, h.IsPublished, h.UpdatedAt, h.Cpu, h.Gpu, h.Ram, h.Ssd, h.Motherboard }).ToListAsync(ct);
+        var hardware = await db.Hardware.AsNoTracking().OrderBy(h => h.Id).Select(h => new { h.Id, h.BrandId, Brand = h.Brand.Name, h.ManufacturerId, h.Kind, h.Model, h.Slug, h.IsPublished, h.UpdatedAt, h.Cpu, h.Gpu, h.Ram, h.Ssd,
+            Motherboard = h.Motherboard == null ? null : new { h.Motherboard.HardwareId, h.Motherboard.Socket, h.Motherboard.MemoryType, h.Motherboard.FormFactor } }).ToListAsync(ct);
         var benchmarks = await db.BenchmarkResults.AsNoTracking().OrderBy(b => b.Id).ToListAsync(ct);
         var references = await db.HardwareExternalReferences.AsNoTracking().OrderBy(r => r.Id).Select(r => new { r.Id, r.HardwareId, r.IdentityKey, r.SourceId, r.ProviderProductId, r.SourceUrl, r.NormalizedBrand, r.NormalizedModel, r.LastFingerprint }).ToListAsync(ct);
         var parts = await db.HardwarePartNumbers.AsNoTracking().OrderBy(p => p.Id).Select(p => new { p.Id, p.ExternalReferenceId, p.Value, p.NormalizedValue }).ToListAsync(ct);

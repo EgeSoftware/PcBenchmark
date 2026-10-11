@@ -1,0 +1,9 @@
+.build-component .category-icon { flex-shrink: 0; }
+.build-selection li { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.build-selection a { flex: 1 1 160px; overflow-wrap: anywhere; }
+.build-summary li, #build-link { overflow-wrap: anywhere; }
+#build-results button { text-align: start; white-space: normal; overflow-wrap: anywhere; }
+#build-search-status { min-height: 1.5rem; }
+#pc-builder [hidden] { display: none !important; }
+/* Keep both sidebar cards in normal flow so tall summaries remain scrollable. */
+@media (max-width: 575.98px) { .build-selection .btn { min-height: 44px; } .build-component { padding: 1rem; } #build-results button { min-height: 48px; } }

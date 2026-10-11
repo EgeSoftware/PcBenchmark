@@ -87,6 +87,13 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
     }
     public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, IReadOnlyCollection<string>? brands, CancellationToken cancellationToken) =>
         SearchPageAsync(kind, new CatalogQuery(query, PageSize: 100), cancellationToken);
+    public async Task<IReadOnlyList<Hardware>> ResolveBuilderAsync(IReadOnlyCollection<int> ids, CancellationToken cancellationToken)
+    {
+        if (ids.Count > 26 || ids.Any(id => id <= 0)) throw new ArgumentException("Invalid build IDs.", nameof(ids));
+        if (ids.Count == 0) return [];
+        // One bounded identity query, using the same environment/source policy as catalog pages.
+        return await VisibleHardware().Where(h => ids.Contains(h.Id)).Include(h => h.Brand).ToListAsync(cancellationToken);
+    }
     public async Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken)
     {
         var hardware = await FullQuery().SingleOrDefaultAsync(h => h.IsPublished && h.Kind == kind && h.Slug == slug, cancellationToken);

@@ -48,6 +48,7 @@
         };
         <script type="application/ld+json" nonce="@nonce">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(data))</script>
     }
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <a class="skip-link" href="#main">@L["SkipToContent"]</a>

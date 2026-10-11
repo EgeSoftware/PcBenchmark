@@ -17,6 +17,5 @@ public sealed class BuildForm
     public string? Ssd { get; set; }
     public string? Motherboard { get; set; }
 }
-public sealed record BuilderPage(BuildForm Form, IReadOnlyDictionary<HardwareKind, CatalogPage> Catalogs,
-    CompatibilityAssessment? Assessment);
+public sealed record BuilderPage(PcBuildResult Result, bool SharedSelection, bool Addition);
 public sealed record ErrorPage(int StatusCode, string TraceId);

@@ -26,7 +26,8 @@ public static class DependencyInjection
         else services.AddScoped<IHardwareCatalog, HardwareCatalog>();
         services.AddScoped<IBenchmarkImportService, BenchmarkImportService>();
         services.AddScoped<IHardwareCsvImportService, HardwareCsvImportService>();
-        services.AddScoped<ICompatibilityService, PlannedCompatibilityService>();
+        services.AddScoped<ICompatibilityService, VerifiedCompatibilityService>();
+        services.AddScoped<IPcBuildService, PcBuildService>();
         return services;
     }
 }

@@ -219,4 +219,53 @@
   <data name="UsbStandardOriginal" xml:space="preserve"><value>Orijinal USB adlandırması</value></data>
   <data name="Connector" xml:space="preserve"><value>Konnektör</value></data>
   <data name="DeviceClass" xml:space="preserve"><value>Cihaz türü (flash / harici SSD)</value></data>
+
+  <data name="BuildAdd" xml:space="preserve"><value>Parça ekle</value></data>
+  <data name="BuildChange" xml:space="preserve"><value>Değiştir</value></data>
+  <data name="BuildRemove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="BuildAddToSystem" xml:space="preserve"><value>Sistemime Ekle</value></data>
+  <data name="BuildSummary" xml:space="preserve"><value>Sistem özeti</value></data>
+  <data name="BuildCount" xml:space="preserve"><value>Toplam bileşen</value></data>
+  <data name="BuildMissing" xml:space="preserve"><value>Eksik parçalar</value></data>
+  <data name="BuildReset" xml:space="preserve"><value>Sistemi temizle</value></data>
+  <data name="BuildShare" xml:space="preserve"><value>Paylaşım bağlantısını kopyala</value></data>
+  <data name="BuildSearchLabel" xml:space="preserve"><value>Marka, model veya parça numarası ara</value></data>
+  <data name="BuildChoose" xml:space="preserve"><value>Parça seç</value></data>
+  <data name="BuildLoading" xml:space="preserve"><value>Ürünler aranıyor…</value></data>
+  <data name="BuildValidating" xml:space="preserve"><value>Seçimler doğrulanıyor…</value></data>
+  <data name="BuildEmpty" xml:space="preserve"><value>Eşleşen ürün bulunamadı.</value></data>
+  <data name="BuildUnavailable" xml:space="preserve"><value>Bu kategorinin ürün verisi henüz bulunmuyor.</value></data>
+  <data name="BuildError" xml:space="preserve"><value>İşlem tamamlanamadı. Lütfen yeniden deneyin.</value></data>
+  <data name="BuildRetry" xml:space="preserve"><value>Tekrar dene</value></data>
+  <data name="BuildSaved" xml:space="preserve"><value>Seçimler bu tarayıcıda saklanır. Paylaşım bağlantısı yalnızca ürün kimliklerini içerir.</value></data>
+  <data name="BuildInvalidItem" xml:space="preserve"><value>Geçersiz, yayından kaldırılmış veya yanlış kategorideki seçim kaldırıldı.</value></data>
+  <data name="BuildUnavailableSlot" xml:space="preserve"><value>Bu bileşen için ürün seçimi henüz desteklenmiyor.</value></data>
+  <data name="BuildInvalidSaved" xml:space="preserve"><value>Tarayıcıdaki eski veya geçersiz sistem kaydı yüklenemedi.</value></data>
+  <data name="BuildStorageError" xml:space="preserve"><value>Tarayıcıda saklama kullanılamıyor. Paylaşım bağlantısını kullanabilirsiniz.</value></data>
+  <data name="BuildCopied" xml:space="preserve"><value>Paylaşım bağlantısı kopyalandı.</value></data>
+  <data name="BuildCopyFallback" xml:space="preserve"><value>Bağlantı hazır. Aşağıdaki adresi kopyalayın.</value></data>
+  <data name="BuildLimit" xml:space="preserve"><value>Bu kategori için seçim sınırına ulaşıldı.</value></data>
+  <data name="BuildPsu" xml:space="preserve"><value>Güç kaynağı (PSU)</value></data>
+  <data name="BuildCase" xml:space="preserve"><value>Kasa</value></data>
+  <data name="BuildCooler" xml:space="preserve"><value>İşlemci soğutucusu</value></data>
+  <data name="BuildStorage" xml:space="preserve"><value>SSD veya HDD</value></data>
+  <data name="BuildStatusNotEvaluated" xml:space="preserve"><value>Değerlendirilmedi</value></data>
+  <data name="BuildStatusUnknown" xml:space="preserve"><value>Bilinmiyor</value></data>
+  <data name="BuildStatusCompatible" xml:space="preserve"><value>Kontrol uyumlu</value></data>
+  <data name="BuildStatusIncompatible" xml:space="preserve"><value>Uyumsuz</value></data>
+  <data name="BuildCompatibilityNote" xml:space="preserve"><value>Eksik veya doğrulanmamış özelliklerle uyumluluk onaylanmaz. Bir kontrolün geçmesi, tüm sistemin uyumlu olduğunu göstermez.</value></data>
+  <data name="BuildCheckSocket" xml:space="preserve"><value>CPU / anakart soketi</value></data>
+  <data name="BuildCheckBios" xml:space="preserve"><value>CPU için BIOS desteği</value></data>
+  <data name="BuildCheckDdr" xml:space="preserve"><value>RAM DDR türü</value></data>
+  <data name="BuildCheckModules" xml:space="preserve"><value>RAM modülü / yuva sayısı</value></data>
+  <data name="BuildCheckCapacity" xml:space="preserve"><value>RAM kapasitesi</value></data>
+  <data name="BuildCheckPower" xml:space="preserve"><value>Doğrulanmış güç bütçesi</value></data>
+  <data name="BuildCheckBoardCase" xml:space="preserve"><value>Anakart / kasa form faktörü</value></data>
+  <data name="BuildCheckGpuCase" xml:space="preserve"><value>GPU / kasa boyutları</value></data>
+  <data name="BuildCheckCoolerCase" xml:space="preserve"><value>Soğutucu / kasa yüksekliği</value></data>
+  <data name="BuildCheckStorageConnection" xml:space="preserve"><value>Depolama bağlantı desteği</value></data>
+  <data name="BuildCheckStoragePorts" xml:space="preserve"><value>Depolama bağlantı sayısı</value></data>
+  <data name="BuildNoScript" xml:space="preserve"><value>Etkileşimli seçim ve tarayıcıda saklama için JavaScript gereklidir. Paylaşılan sistemin doğrulanmış özeti aşağıda gösterilir.</value></data>
+  <data name="BuildResetConfirm" xml:space="preserve"><value>Tüm seçimleri temizlemek istiyor musunuz?</value></data>
+  <data name="BuildClose" xml:space="preserve"><value>Kapat</value></data>
 </root>

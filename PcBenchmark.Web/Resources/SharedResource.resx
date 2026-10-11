@@ -219,4 +219,53 @@
   <data name="UsbStandardOriginal" xml:space="preserve"><value>Original USB designation</value></data>
   <data name="Connector" xml:space="preserve"><value>Connector</value></data>
   <data name="DeviceClass" xml:space="preserve"><value>Device class (flash / external SSD)</value></data>
+
+  <data name="BuildAdd" xml:space="preserve"><value>Add component</value></data>
+  <data name="BuildChange" xml:space="preserve"><value>Change</value></data>
+  <data name="BuildRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="BuildAddToSystem" xml:space="preserve"><value>Add to my build</value></data>
+  <data name="BuildSummary" xml:space="preserve"><value>Build summary</value></data>
+  <data name="BuildCount" xml:space="preserve"><value>Total components</value></data>
+  <data name="BuildMissing" xml:space="preserve"><value>Missing components</value></data>
+  <data name="BuildReset" xml:space="preserve"><value>Clear build</value></data>
+  <data name="BuildShare" xml:space="preserve"><value>Copy share link</value></data>
+  <data name="BuildSearchLabel" xml:space="preserve"><value>Search brand, model or part number</value></data>
+  <data name="BuildChoose" xml:space="preserve"><value>Choose component</value></data>
+  <data name="BuildLoading" xml:space="preserve"><value>Searching products…</value></data>
+  <data name="BuildValidating" xml:space="preserve"><value>Validating selections…</value></data>
+  <data name="BuildEmpty" xml:space="preserve"><value>No matching products found.</value></data>
+  <data name="BuildUnavailable" xml:space="preserve"><value>Product data for this category is not available yet.</value></data>
+  <data name="BuildError" xml:space="preserve"><value>The request failed. Please try again.</value></data>
+  <data name="BuildRetry" xml:space="preserve"><value>Try again</value></data>
+  <data name="BuildSaved" xml:space="preserve"><value>Selections are saved in this browser. Share links contain product IDs only.</value></data>
+  <data name="BuildInvalidItem" xml:space="preserve"><value>An invalid, unavailable or wrong-category selection was removed.</value></data>
+  <data name="BuildUnavailableSlot" xml:space="preserve"><value>Product selection for this component is not supported yet.</value></data>
+  <data name="BuildInvalidSaved" xml:space="preserve"><value>The old or invalid saved build could not be loaded.</value></data>
+  <data name="BuildStorageError" xml:space="preserve"><value>Browser storage is unavailable. You can use a share link.</value></data>
+  <data name="BuildCopied" xml:space="preserve"><value>Share link copied.</value></data>
+  <data name="BuildCopyFallback" xml:space="preserve"><value>Link ready. Copy the address below.</value></data>
+  <data name="BuildLimit" xml:space="preserve"><value>The selection limit for this category has been reached.</value></data>
+  <data name="BuildPsu" xml:space="preserve"><value>Power supply (PSU)</value></data>
+  <data name="BuildCase" xml:space="preserve"><value>Case</value></data>
+  <data name="BuildCooler" xml:space="preserve"><value>CPU cooler</value></data>
+  <data name="BuildStorage" xml:space="preserve"><value>SSD or HDD</value></data>
+  <data name="BuildStatusNotEvaluated" xml:space="preserve"><value>Not evaluated</value></data>
+  <data name="BuildStatusUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="BuildStatusCompatible" xml:space="preserve"><value>Check compatible</value></data>
+  <data name="BuildStatusIncompatible" xml:space="preserve"><value>Incompatible</value></data>
+  <data name="BuildCompatibilityNote" xml:space="preserve"><value>Missing or unverified specifications cannot confirm compatibility. A passing check does not certify the whole system.</value></data>
+  <data name="BuildCheckSocket" xml:space="preserve"><value>CPU / motherboard socket</value></data>
+  <data name="BuildCheckBios" xml:space="preserve"><value>BIOS support for CPU</value></data>
+  <data name="BuildCheckDdr" xml:space="preserve"><value>RAM DDR type</value></data>
+  <data name="BuildCheckModules" xml:space="preserve"><value>RAM modules / slots</value></data>
+  <data name="BuildCheckCapacity" xml:space="preserve"><value>RAM capacity</value></data>
+  <data name="BuildCheckPower" xml:space="preserve"><value>Verified power budget</value></data>
+  <data name="BuildCheckBoardCase" xml:space="preserve"><value>Motherboard / case form factor</value></data>
+  <data name="BuildCheckGpuCase" xml:space="preserve"><value>GPU / case dimensions</value></data>
+  <data name="BuildCheckCoolerCase" xml:space="preserve"><value>Cooler / case height</value></data>
+  <data name="BuildCheckStorageConnection" xml:space="preserve"><value>Storage connection support</value></data>
+  <data name="BuildCheckStoragePorts" xml:space="preserve"><value>Storage connection count</value></data>
+  <data name="BuildNoScript" xml:space="preserve"><value>JavaScript is required for interactive selection and browser storage. A shared build’s validated summary is shown below.</value></data>
+  <data name="BuildResetConfirm" xml:space="preserve"><value>Clear all selected components?</value></data>
+  <data name="BuildClose" xml:space="preserve"><value>Close</value></data>
 </root>

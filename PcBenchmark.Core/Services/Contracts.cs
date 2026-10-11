@@ -35,6 +35,8 @@ public interface IHardwareCatalog
         SearchAsync(kind, query.Search, cancellationToken);
     Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, IReadOnlyCollection<string>? brands, CancellationToken cancellationToken);
     Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Hardware>> ResolveBuilderAsync(IReadOnlyCollection<int> ids, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Hardware>>([]);
     Task<IReadOnlyList<ComparisonLink>> PopularAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<Hardware>> IndexableAsync(CancellationToken cancellationToken);
 }
@@ -66,9 +68,16 @@ public static class BenchmarkComparer
             .GroupBy(Key).Select(g => g.OrderByDescending(r => r.MeasuredAt).ThenByDescending(r => r.UpdatedAt).First());
 }
 
-public sealed record BuildSelection(Hardware? Cpu, Hardware? Gpu, Hardware? Ram, Hardware? Ssd, Hardware? Motherboard);
-public enum CompatibilityStatus { NotEvaluated }
-public sealed record CompatibilityAssessment(CompatibilityStatus Status);
+public sealed record BuildSelection(Hardware? Cpu, Hardware? Gpu, Hardware? Ram, Hardware? Ssd, Hardware? Motherboard)
+{
+    public IReadOnlyList<Hardware> Rams { get; init; } = [];
+    public IReadOnlyList<Hardware> Ssds { get; init; } = [];
+    public IReadOnlyList<Hardware> Hdds { get; init; } = [];
+    public CompatibilityFacts Facts { get; init; } = new();
+}
+public enum CompatibilityStatus { NotEvaluated, Unknown, Compatible, Incompatible }
+public sealed record CompatibilityCheck(string Key, CompatibilityStatus Status);
+public sealed record CompatibilityAssessment(CompatibilityStatus Status, IReadOnlyList<CompatibilityCheck>? Checks = null);
 public interface ICompatibilityService
 {
     Task<CompatibilityAssessment> AssessAsync(BuildSelection selection, CancellationToken cancellationToken);

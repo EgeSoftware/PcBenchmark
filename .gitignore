@@ -422,3 +422,6 @@ FodyWeavers.xsd
 # Third-party source snapshots stay outside this repository.
 /outputs/storage-stage6/
 /outputs/storage-stage6-tests/
+
+# Stage 7 local runtime verification artifacts
+/outputs/builder-stage7/

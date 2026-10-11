@@ -32,7 +32,7 @@
 <section class="page-section" aria-labelledby="categories-heading">
     <div class="section-heading"><div><span class="section-kicker">@L["Explore"]</span><h2 id="categories-heading">@L["Categories"]</h2></div><span class="muted small">@L["EveryPartMatters"]</span></div>
     <div class="row g-3">
-        @foreach (var (kind, icon, key) in new[] { ("cpu", "bi-cpu", "CpuCategory"), ("gpu", "bi-gpu-card", "GpuCategory"), ("ram", "bi-memory", "RamCategory"), ("ssd", "bi-device-ssd", "SsdCategory") })
+        @foreach (var (kind, icon, key) in new[] { ("cpu", "bi-cpu", "CpuCategory"), ("gpu", "bi-gpu-card", "GpuCategory"), ("ram", "bi-memory", "RamCategory"), ("ssd", "bi-device-ssd", "SsdCategory"), ("hdd", "bi-device-hdd", "HddCategory"), ("usb", "bi-usb-drive", "UsbCategory") })
         {
             <div class="col-sm-6 col-lg-3"><a class="category-card" asp-route="catalog" asp-route-culture="@culture" asp-route-kind="@kind"><span class="category-icon"><i class="bi @icon" aria-hidden="true"></i></span><span class="category-code">@kind.ToUpperInvariant()</span><h3>@L[key]</h3><p>@L[key + "Description"]</p><span class="card-link">@L["ExploreCategory"] <i class="bi bi-arrow-right" aria-hidden="true"></i></span></a></div>
         }

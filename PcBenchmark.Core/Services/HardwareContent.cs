@@ -12,5 +12,10 @@ public static class HardwareContent
         (h.Kind == HardwareKind.Cpu && h.Cpu is { } c &&
             (c.Cores is not null || c.Threads is not null || c.BaseClockGhz is not null || c.BoostClockGhz is not null || c.PowerWatts is not null || !string.IsNullOrWhiteSpace(c.Socket))) ||
         (h.Kind == HardwareKind.Gpu && h.Gpu is { } g &&
-            (g.VramGb is not null || g.MemoryBusBits is not null || g.PowerWatts is not null || !string.IsNullOrWhiteSpace(g.MemoryType))));
+            (g.VramGb is not null || g.MemoryBusBits is not null || g.PowerWatts is not null || !string.IsNullOrWhiteSpace(g.MemoryType))) ||
+        (h.Kind == HardwareKind.Ram && h.Ram is { } r &&
+            (r.CapacityGb != null || r.SpeedMtPerSecond != null || r.ModuleCount != null || !string.IsNullOrWhiteSpace(r.MemoryType))) ||
+        (h.Kind == HardwareKind.Ssd && h.Ssd is { } s &&
+            (s.CapacityGb != null || s.ReadMegabytesPerSecond != null || s.WriteMegabytesPerSecond != null ||
+                !string.IsNullOrWhiteSpace(s.Interface) || !string.IsNullOrWhiteSpace(s.FormFactor))));
 }

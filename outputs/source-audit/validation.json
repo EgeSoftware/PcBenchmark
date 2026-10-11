@@ -1,0 +1,31 @@
+{
+  "validatedRows": 10292,
+  "checks": [
+    {
+      "source": "docyx",
+      "rows": 2573,
+      "exact": 406,
+      "review": 1272
+    },
+    {
+      "source": "iBlessi",
+      "rows": 2573,
+      "exact": 27,
+      "review": 95
+    },
+    {
+      "source": "jaeseok614",
+      "rows": 2573,
+      "exact": 169,
+      "review": 889
+    },
+    {
+      "source": "buildcores",
+      "rows": 2573,
+      "exact": 272,
+      "review": 1076
+    }
+  ],
+  "csvRows": 10292,
+  "allImportsBlocked": true
+}

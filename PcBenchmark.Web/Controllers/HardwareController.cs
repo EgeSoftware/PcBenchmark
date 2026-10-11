@@ -20,11 +20,11 @@ public sealed class HardwareController(IHardwareCatalog catalog, SeoService seo,
             return BadRequest(l["InvalidCatalogFilters"].Value);
         var type = Enum.Parse<HardwareKind>(kind, true);
         var request = new CatalogQuery(q, page, pageSize, brandId, sort).Normalize();
-        ViewData["Seo"] = seo.Create(l["CatalogTitle", kind.ToUpperInvariant()], l["CatalogDescription"], Request.Path, false,
+        ViewData["Seo"] = seo.Create(l["CatalogTitle", kind.ToUpperInvariant()], l["CategoryCatalogDescription", kind.ToUpperInvariant()], Request.Path, false,
             [new(l["Home"], $"/{Culture}"), new(kind.ToUpperInvariant(), null)]);
         return View(new CatalogView(type, request.Search, await catalog.SearchPageAsync(type, request, cancellationToken), request));
     }
-    [HttpGet("{culture:regex(^tr$|^en$)}/hardware/{kind:regex(^cpu$|^gpu$)}/search", Name = "hardware-search")]
+    [HttpGet("{culture:regex(^tr$|^en$)}/hardware/{kind:regex(^cpu$|^gpu$|^ram$|^ssd$|^hdd$|^usb$)}/search", Name = "hardware-search")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Search(string kind, string? q, CancellationToken cancellationToken)
     {
@@ -35,7 +35,7 @@ public sealed class HardwareController(IHardwareCatalog catalog, SeoService seo,
         if (page.Availability != CatalogAvailability.Available) return StatusCode(503);
         return Json(page.Items.Take(15).Select(h => new { h.Id, h.Slug, h.Name, Kind = h.Kind.ToString().ToLowerInvariant() }));
     }
-    [HttpGet("{culture:regex(^tr$|^en$)}/hardware/{kind:regex(^cpu$|^gpu$)}/selection")]
+    [HttpGet("{culture:regex(^tr$|^en$)}/hardware/{kind:regex(^cpu$|^gpu$|^ram$|^ssd$|^hdd$|^usb$)}/selection")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Selection(string kind, [FromQuery] string[] slugs, CancellationToken cancellationToken)
     {
@@ -50,7 +50,7 @@ public sealed class HardwareController(IHardwareCatalog catalog, SeoService seo,
         }
         return Json(products.Select(h => new { h.Id, h.Slug, h.Name, Kind = h.Kind.ToString().ToLowerInvariant() }));
     }
-    [HttpGet("{culture:regex(^tr$|^en$)}/hardware/{kind:regex(^cpu$|^gpu$)}/{slug}", Name = "detail")]
+    [HttpGet("{culture:regex(^tr$|^en$)}/hardware/{kind:regex(^cpu$|^gpu$|^ram$|^ssd$|^hdd$|^usb$)}/{slug}", Name = "detail")]
     public async Task<IActionResult> Detail(string kind, string slug, CancellationToken cancellationToken)
     {
         if (slug.Length > 180) return NotFound();
@@ -68,7 +68,7 @@ public sealed class HardwareController(IHardwareCatalog catalog, SeoService seo,
         var alternatives = await catalog.SearchAsync(type, null, null, cancellationToken);
         return View(new DetailPage(h, alternatives.Items.Where(x => x.Id != h.Id).Take(6).ToList()));
     }
-    [HttpGet("{culture:regex(^tr$|^en$)}/compare/{kind:regex(^cpu$|^gpu$)}/{left?}/{right?}", Name = "compare")]
+    [HttpGet("{culture:regex(^tr$|^en$)}/compare/{kind:regex(^cpu$|^gpu$|^ram$|^ssd$|^hdd$|^usb$)}/{left?}/{right?}", Name = "compare")]
     public async Task<IActionResult> Compare(string kind, string? left, string? right, CancellationToken cancellationToken, string? q = null)
     {
         var type = Enum.Parse<HardwareKind>(kind, true);

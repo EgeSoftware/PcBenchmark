@@ -463,6 +463,46 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.ToTable("HardwareTranslation");
                 });
 
+            modelBuilder.Entity("PcBenchmark.Core.Models.HddSpecification", b =>
+                {
+                    b.Property<int>("HardwareId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CacheMb")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CapacityGb")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConnectionBus")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("FormFactor")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<int?>("ReadMegabytesPerSecond")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RecordingTechnology")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<int?>("Rpm")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("WriteMegabytesPerSecond")
+                        .HasColumnType("int");
+
+                    b.HasKey("HardwareId");
+
+                    b.ToTable("HddSpecifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Hdd_Positive", "([CapacityGb] IS NULL OR [CapacityGb] > 0) AND ([Rpm] IS NULL OR [Rpm] > 0) AND ([CacheMb] IS NULL OR [CacheMb] > 0) AND ([ReadMegabytesPerSecond] IS NULL OR [ReadMegabytesPerSecond] > 0) AND ([WriteMegabytesPerSecond] IS NULL OR [WriteMegabytesPerSecond] > 0)");
+                        });
+                });
+
             modelBuilder.Entity("PcBenchmark.Core.Models.Manufacturer", b =>
                 {
                     b.Property<int>("Id")
@@ -567,6 +607,86 @@ namespace PcBenchmark.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PcBenchmark.Core.Models.SpecificationDataSource", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Attribution")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Changes")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<bool>("CommercialReuseVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("DatasetSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("ImportAllowed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("License")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LicenseUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("PermissionReference")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Revision")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("RightsReviewedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("UpstreamRightsVerified")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key", "DatasetSha256")
+                        .IsUnique();
+
+                    b.ToTable("SpecificationDataSources", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SpecificationSource_Permission", "[ImportAllowed] = 0 OR ([CommercialReuseVerified] = 1 AND [UpstreamRightsVerified] = 1 AND [PermissionReference] IS NOT NULL AND [RightsReviewedAt] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("PcBenchmark.Core.Models.SsdSpecification", b =>
                 {
                     b.Property<int>("HardwareId")
@@ -594,6 +714,110 @@ namespace PcBenchmark.Infrastructure.Migrations
                     b.ToTable("SsdSpecifications", null, t =>
                         {
                             t.HasCheckConstraint("CK_Ssd_Positive", "([CapacityGb] IS NULL OR [CapacityGb] > 0) AND ([ReadMegabytesPerSecond] IS NULL OR [ReadMegabytesPerSecond] > 0) AND ([WriteMegabytesPerSecond] IS NULL OR [WriteMegabytesPerSecond] > 0)");
+                        });
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.StorageFieldObservation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Field")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("HardwareId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IdentityEvidence")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTimeOffset>("ObservedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ProductId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("VerificationReference")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("Verified")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceId");
+
+                    b.HasIndex("HardwareId", "Field", "Verified");
+
+                    b.HasIndex("HardwareId", "SourceId", "ProductId", "Field")
+                        .IsUnique();
+
+                    b.ToTable("StorageFieldObservations", (string)null);
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.UsbSpecification", b =>
+                {
+                    b.Property<int>("HardwareId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CapacityGb")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Connector")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("DeviceClass")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<int?>("ReadMegabytesPerSecond")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsbStandard")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("UsbStandardOriginal")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("WriteMegabytesPerSecond")
+                        .HasColumnType("int");
+
+                    b.HasKey("HardwareId");
+
+                    b.ToTable("UsbSpecifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Usb_Positive", "([CapacityGb] IS NULL OR [CapacityGb] > 0) AND ([ReadMegabytesPerSecond] IS NULL OR [ReadMegabytesPerSecond] > 0) AND ([WriteMegabytesPerSecond] IS NULL OR [WriteMegabytesPerSecond] > 0)");
                         });
                 });
 
@@ -722,6 +946,15 @@ namespace PcBenchmark.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PcBenchmark.Core.Models.HddSpecification", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.Hardware", null)
+                        .WithOne()
+                        .HasForeignKey("PcBenchmark.Core.Models.HddSpecification", "HardwareId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PcBenchmark.Core.Models.MotherboardSpecification", b =>
                 {
                     b.HasOne("PcBenchmark.Core.Models.Hardware", null)
@@ -765,6 +998,32 @@ namespace PcBenchmark.Infrastructure.Migrations
                         .WithOne("Ssd")
                         .HasForeignKey("PcBenchmark.Core.Models.SsdSpecification", "HardwareId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.StorageFieldObservation", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.Hardware", null)
+                        .WithMany()
+                        .HasForeignKey("HardwareId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PcBenchmark.Core.Models.SpecificationDataSource", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("PcBenchmark.Core.Models.UsbSpecification", b =>
+                {
+                    b.HasOne("PcBenchmark.Core.Models.Hardware", null)
+                        .WithOne()
+                        .HasForeignKey("PcBenchmark.Core.Models.UsbSpecification", "HardwareId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

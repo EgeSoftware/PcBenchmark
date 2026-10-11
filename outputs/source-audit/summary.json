@@ -1,0 +1,261 @@
+{
+  "ObservedAt": "2026-10-10T18:42:09.0671966+00:00",
+  "DownloadRoot": "C:\\Users\\egese\\AppData\\Local\\Temp\\PcBenchmark-SourceAudit-20261010",
+  "Sources": {
+    "docyx": {
+      "SourceCounts": {
+        "Cpu": 1413,
+        "Gpu": 6636
+      },
+      "SqlResults": {
+        "Cpu": {
+          "ExactMatch": 405,
+          "NotFound": 702,
+          "ReviewRequired": 320
+        },
+        "Gpu": {
+          "ReviewRequired": 952,
+          "NotFound": 193,
+          "ExactMatch": 1
+        }
+      },
+      "FillableFields": {
+        "Cpu": {
+          "Cores": 405,
+          "BaseClockGhz": 405,
+          "BoostClockGhz": 210
+        },
+        "Gpu": {
+          "VramGb": 1
+        }
+      },
+      "PotentialFieldsIncludingMigration": {
+        "Cpu": {
+          "Cores": 405,
+          "BaseClockGhz": 405,
+          "BoostClockGhz": 210,
+          "TdpWatts": 405
+        },
+        "Gpu": {
+          "VramGb": 1,
+          "BaseClockMhz": 1,
+          "LengthMm": 1
+        }
+      },
+      "ExactWithAnyFill": 406,
+      "ImportAllowed": false,
+      "EligibleHardwareCount": 0,
+      "SourceFieldCompleteness": {
+        "Cpu": {
+          "Cores": 1413,
+          "BaseClockGhz": 1413,
+          "BoostClockGhz": 727,
+          "TdpWatts": 1413
+        },
+        "Gpu": {
+          "VramGb": 6367,
+          "BaseClockMhz": 6512,
+          "BoostClockMhz": 4138,
+          "LengthMm": 5976
+        }
+      },
+      "RowsWithSourceUrl": 0,
+      "UniqueNames": {
+        "Cpu": 961,
+        "Gpu": 3536
+      }
+    },
+    "iBlessi": {
+      "SourceCounts": {
+        "Cpu": 30,
+        "Gpu": 25
+      },
+      "SqlResults": {
+        "Cpu": {
+          "NotFound": 1397,
+          "ExactMatch": 27,
+          "ReviewRequired": 3
+        },
+        "Gpu": {
+          "ReviewRequired": 92,
+          "NotFound": 1054
+        }
+      },
+      "FillableFields": {
+        "Cpu": {
+          "Cores": 27,
+          "Threads": 27,
+          "BoostClockGhz": 27,
+          "Socket": 27
+        },
+        "Gpu": {}
+      },
+      "PotentialFieldsIncludingMigration": {
+        "Cpu": {
+          "Cores": 27,
+          "Threads": 27,
+          "BoostClockGhz": 27,
+          "Socket": 27,
+          "PowerReportedWatts": 27
+        },
+        "Gpu": {}
+      },
+      "ExactWithAnyFill": 27,
+      "ImportAllowed": false,
+      "EligibleHardwareCount": 0,
+      "SourceFieldCompleteness": {
+        "Cpu": {
+          "Cores": 30,
+          "Threads": 30,
+          "BoostClockGhz": 30,
+          "Socket": 30,
+          "PowerReportedWatts": 30
+        },
+        "Gpu": {
+          "VramGb": 25,
+          "TgpWatts": 25,
+          "LengthMm": 25
+        }
+      },
+      "RowsWithSourceUrl": 43,
+      "UniqueNames": {
+        "Cpu": 30,
+        "Gpu": 25
+      }
+    },
+    "jaeseok614": {
+      "SourceCounts": {
+        "Gpu": 1837
+      },
+      "SqlResults": {
+        "Cpu": {
+          "NotFound": 1427
+        },
+        "Gpu": {
+          "ReviewRequired": 889,
+          "ExactMatch": 169,
+          "NotFound": 88
+        }
+      },
+      "FillableFields": {
+        "Cpu": {},
+        "Gpu": {
+          "MemoryBusBits": 169,
+          "MemoryType": 93
+        }
+      },
+      "PotentialFieldsIncludingMigration": {
+        "Cpu": {},
+        "Gpu": {
+          "MemoryBusBits": 169,
+          "MemoryType": 93,
+          "TdpWatts": 158,
+          "BaseClockMhz": 89,
+          "BoostClockMhz": 22
+        }
+      },
+      "ExactWithAnyFill": 169,
+      "ImportAllowed": false,
+      "EligibleHardwareCount": 0,
+      "SourceFieldCompleteness": {
+        "Cpu": {},
+        "Gpu": {
+          "MemoryBusBits": 1285,
+          "MemoryType": 776,
+          "BaseClockMhz": 1114,
+          "TdpWatts": 1010,
+          "BoostClockMhz": 243
+        }
+      },
+      "RowsWithSourceUrl": 0,
+      "UniqueNames": {
+        "Cpu": 0,
+        "Gpu": 1824
+      }
+    },
+    "buildcores": {
+      "SourceCounts": {
+        "Cpu": 789,
+        "Gpu": 3865
+      },
+      "SqlResults": {
+        "Cpu": {
+          "ExactMatch": 270,
+          "ReviewRequired": 159,
+          "NotFound": 998
+        },
+        "Gpu": {
+          "ReviewRequired": 917,
+          "ExactMatch": 2,
+          "NotFound": 227
+        }
+      },
+      "FillableFields": {
+        "Cpu": {
+          "Cores": 270,
+          "Threads": 270,
+          "BaseClockGhz": 270,
+          "BoostClockGhz": 257,
+          "Socket": 270
+        },
+        "Gpu": {
+          "VramGb": 2,
+          "MemoryBusBits": 2,
+          "MemoryType": 2
+        }
+      },
+      "PotentialFieldsIncludingMigration": {
+        "Cpu": {
+          "Cores": 270,
+          "Threads": 270,
+          "BaseClockGhz": 270,
+          "BoostClockGhz": 257,
+          "Socket": 270,
+          "TdpWatts": 270
+        },
+        "Gpu": {
+          "VramGb": 2,
+          "MemoryBusBits": 2,
+          "MemoryType": 2,
+          "TdpWatts": 2,
+          "BaseClockMhz": 2,
+          "BoostClockMhz": 2,
+          "LengthMm": 2
+        }
+      },
+      "ExactWithAnyFill": 272,
+      "ImportAllowed": false,
+      "EligibleHardwareCount": 0,
+      "SourceFieldCompleteness": {
+        "Cpu": {
+          "Cores": 789,
+          "Threads": 789,
+          "BaseClockGhz": 789,
+          "BoostClockGhz": 774,
+          "Socket": 789,
+          "TdpWatts": 789
+        },
+        "Gpu": {
+          "VramGb": 3855,
+          "MemoryType": 3865,
+          "TdpWatts": 3841,
+          "BaseClockMhz": 3820,
+          "BoostClockMhz": 3853,
+          "LengthMm": 3856,
+          "MemoryBusBits": 1314
+        }
+      },
+      "RowsWithSourceUrl": 1645,
+      "UniqueNames": {
+        "Cpu": 708,
+        "Gpu": 3814
+      }
+    }
+  },
+  "SqlCounts": {
+    "Cpu": 1427,
+    "Gpu": 1146,
+    "Hardware": 5289,
+    "Benchmark": 5289
+  }
+}

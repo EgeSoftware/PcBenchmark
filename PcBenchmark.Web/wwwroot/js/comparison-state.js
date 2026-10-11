@@ -5,7 +5,7 @@
     else root.PcComparisonState = state;
 })(globalThis, () => {
     const valid = item => item && Number.isSafeInteger(item.id) && item.id > 0
-        && ['cpu', 'gpu'].includes(item.kind) && typeof item.slug === 'string'
+        && ['cpu', 'gpu', 'ram', 'ssd', 'hdd', 'usb'].includes(item.kind) && typeof item.slug === 'string'
         && item.slug.length <= 180 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)
         && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 300;
     const clean = item => ({ id: item.id, slug: item.slug, name: item.name, kind: item.kind });

@@ -1,0 +1,23 @@
+{
+  "ObservedBefore": "2026-10-10T18:42:09.0671966+00:00",
+  "ObservedAfter": "2026-10-10T18:44:05.4195345+00:00",
+  "HardwareCount": 5289,
+  "BenchmarkCount": 5289,
+  "CpuCount": 1427,
+  "GpuCount": 1146,
+  "CpuSpecificationCount": 0,
+  "GpuSpecificationCount": 0,
+  "PartNumberCount": 2365,
+  "BeforeHardwareSha256": "E7BA2F00EE97D7D71F3202D15B28477D86BD94C40AAE4F0AD30F0E806244DD1C",
+  "AfterHardwareSha256": "E7BA2F00EE97D7D71F3202D15B28477D86BD94C40AAE4F0AD30F0E806244DD1C",
+  "BeforeBenchmarkSha256": "077D091F99EE0FA295453BFEEBB9105A0B4524FF5EB3BB9D036D954795CC632C",
+  "AfterBenchmarkSha256": "077D091F99EE0FA295453BFEEBB9105A0B4524FF5EB3BB9D036D954795CC632C",
+  "HardwareUnchanged": true,
+  "PartNumbersUnchanged": true,
+  "SchemaUnchanged": true,
+  "BenchmarksUnchanged": true,
+  "WriteOperationsAvailable": false,
+  "MigrationsApplied": false,
+  "CommitsCreated": false,
+  "ProductionEnabled": false
+}

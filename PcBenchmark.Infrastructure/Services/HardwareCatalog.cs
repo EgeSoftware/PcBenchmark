@@ -25,7 +25,7 @@ public sealed class EmptyHardwareCatalog : IHardwareCatalog
 }
 
 public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache, ILogger<HardwareCatalog> logger,
-    CatalogVisibilityPolicy? policy = null) : IHardwareCatalog
+    CatalogVisibilityPolicy? policy = null, StorageEvidenceVisibility? storageEvidence = null) : IHardwareCatalog
 {
     private readonly CatalogVisibilityPolicy visibility = policy ?? new();
     public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, CancellationToken cancellationToken) =>
@@ -87,8 +87,20 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
     }
     public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, IReadOnlyCollection<string>? brands, CancellationToken cancellationToken) =>
         SearchPageAsync(kind, new CatalogQuery(query, PageSize: 100), cancellationToken);
-    public async Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken) =>
-        await FullQuery().SingleOrDefaultAsync(h => h.IsPublished && h.Kind == kind && h.Slug == slug, cancellationToken);
+    public async Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken)
+    {
+        var hardware = await FullQuery().SingleOrDefaultAsync(h => h.IsPublished && h.Kind == kind && h.Slug == slug, cancellationToken);
+        if (hardware != null && storageEvidence?.Enabled == true && kind is HardwareKind.Ram or HardwareKind.Ssd or HardwareKind.Hdd or HardwareKind.Usb)
+        {
+            hardware.StorageFields = await db.StorageFieldObservations.AsNoTracking().Include(o => o.Source)
+                .Where(o => o.HardwareId == hardware.Id && o.Verified && o.Source.ImportAllowed && o.Source.CommercialReuseVerified && o.Source.UpstreamRightsVerified)
+                .ToListAsync(cancellationToken);
+            // Projections are loaded only after schema approval; display still requires per-field permission/evidence.
+            if (kind == HardwareKind.Hdd) hardware.Hdd = await db.HddSpecifications.AsNoTracking().SingleOrDefaultAsync(x => x.HardwareId == hardware.Id, cancellationToken);
+            if (kind == HardwareKind.Usb) hardware.Usb = await db.UsbSpecifications.AsNoTracking().SingleOrDefaultAsync(x => x.HardwareId == hardware.Id, cancellationToken);
+        }
+        return hardware;
+    }
     public async Task<IReadOnlyList<ComparisonLink>> PopularAsync(CancellationToken cancellationToken)
     {
         try
@@ -97,7 +109,8 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
             return await db.PopularComparisons.AsNoTracking()
                 .Where(p => p.IsPublished && p.Left.IsPublished && p.Right.IsPublished && p.Left.Kind == p.Right.Kind
                     && visibleIds.Contains(p.LeftHardwareId) && visibleIds.Contains(p.RightHardwareId)
-                    && (p.Left.Kind == HardwareKind.Cpu || p.Left.Kind == HardwareKind.Gpu)
+                    && (p.Left.Kind == HardwareKind.Cpu || p.Left.Kind == HardwareKind.Gpu || p.Left.Kind == HardwareKind.Ram
+                        || p.Left.Kind == HardwareKind.Ssd || p.Left.Kind == HardwareKind.Hdd || p.Left.Kind == HardwareKind.Usb)
                     && p.Left.Benchmarks.Any() && p.Right.Benchmarks.Any())
                 .OrderBy(p => p.SortOrder).Take(6)
                 .Select(p => new ComparisonLink(new(p.Left.Id, p.Left.Slug, p.Left.Brand.Name + " " + p.Left.Model, p.Left.Kind),
@@ -106,11 +119,16 @@ public sealed class HardwareCatalog(PcBenchmarkDbContext db, IMemoryCache cache,
         catch (SqlException ex) { logger.LogError(ex, "Popular comparison query failed"); return []; }
     }
     public async Task<IReadOnlyList<Hardware>> IndexableAsync(CancellationToken cancellationToken) =>
-        await PublicHardware().Where(h => (h.Kind == HardwareKind.Cpu || h.Kind == HardwareKind.Gpu)
+        await PublicHardware().Where(h => (h.Kind == HardwareKind.Cpu || h.Kind == HardwareKind.Gpu || h.Kind == HardwareKind.Ram
+            || h.Kind == HardwareKind.Ssd || h.Kind == HardwareKind.Hdd || h.Kind == HardwareKind.Usb)
             && (h.Benchmarks.Any() || (h.Cpu != null && (h.Cpu.Cores != null || h.Cpu.Threads != null || h.Cpu.BaseClockGhz != null
                 || h.Cpu.BoostClockGhz != null || h.Cpu.PowerWatts != null || !string.IsNullOrWhiteSpace(h.Cpu.Socket)))
                 || (h.Gpu != null && (h.Gpu.VramGb != null || h.Gpu.MemoryBusBits != null || h.Gpu.PowerWatts != null
-                    || !string.IsNullOrWhiteSpace(h.Gpu.MemoryType)))))
+                    || !string.IsNullOrWhiteSpace(h.Gpu.MemoryType)))
+                || (h.Ram != null && (h.Ram.CapacityGb != null || h.Ram.SpeedMtPerSecond != null || h.Ram.ModuleCount != null
+                    || !string.IsNullOrWhiteSpace(h.Ram.MemoryType)))
+                || (h.Ssd != null && (h.Ssd.CapacityGb != null || h.Ssd.ReadMegabytesPerSecond != null || h.Ssd.WriteMegabytesPerSecond != null
+                    || !string.IsNullOrWhiteSpace(h.Ssd.Interface) || !string.IsNullOrWhiteSpace(h.Ssd.FormFactor)))))
             .OrderBy(h => h.Id).Take(24998)
             .Select(h => new Hardware { Id = h.Id, Slug = h.Slug, Model = h.Model, Kind = h.Kind, UpdatedAt = h.UpdatedAt })
             .ToListAsync(cancellationToken);

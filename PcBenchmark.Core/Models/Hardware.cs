@@ -33,6 +33,12 @@ public sealed class Hardware
     public MotherboardSpecification? Motherboard { get; set; }
     public List<BenchmarkResult> Benchmarks { get; set; } = [];
     public List<HardwareTranslation> Translations { get; set; } = [];
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public IReadOnlyList<StorageFieldObservation> StorageFields { get; set; } = [];
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public HddSpecification? Hdd { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public UsbSpecification? Usb { get; set; }
 }
 
 public sealed class HardwareTranslation

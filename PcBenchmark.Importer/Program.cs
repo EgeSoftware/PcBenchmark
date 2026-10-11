@@ -14,6 +14,22 @@ internal static class ImportConsole
     internal static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
     public static async Task<int> RunAsync(string[] args)
     {
+        if (args.Contains("--storage-spec-dry-run"))
+        {
+            if (args[0] != "--storage-spec-dry-run") { Console.Error.WriteLine("Storage specification mode must be first."); return 2; }
+            return await StorageSpecificationConsole.RunAsync(args);
+        }
+        if (args.Any(a => a is "--storage-publication-dry-run" or "--publish-storage-development"))
+        {
+            if (args[0] is not ("--storage-publication-dry-run" or "--publish-storage-development"))
+            { Console.Error.WriteLine("Storage publication mode must be first and cannot be combined with an import."); return 2; }
+            return await StoragePublicationConsole.RunAsync(args);
+        }
+        if (args.Contains("--cpu-dataset-dry-run"))
+        {
+            if (args[0] != "--cpu-dataset-dry-run") { Console.Error.WriteLine("--cpu-dataset-dry-run must be the first argument and cannot be combined with CSV import."); return 2; }
+            return await CpuDatasetConsole.RunAsync(args);
+        }
         if (args.Contains("--cpu-spec-dry-run"))
         {
             if (args[0] != "--cpu-spec-dry-run") { Console.Error.WriteLine("--cpu-spec-dry-run must be the first argument and cannot be combined with CSV import."); return 2; }
@@ -23,7 +39,10 @@ internal static class ImportConsole
         {
             Console.WriteLine("PcBenchmark.Importer --dry-run|--import --input <folder> [--report <folder>] [--batch-size 1..1000] [--reviewed-identities <json-array-file>] [--publish] [--confirm-import]");
             Console.WriteLine("--import requires --confirm-import. Default publication is false. No command applies migrations.");
+            Console.WriteLine("PcBenchmark.Importer --storage-spec-dry-run --manifest <local-inputs.json> [--report outputs/storage-stage6] (read-only, no network/import)");
             Console.WriteLine("PcBenchmark.Importer --cpu-spec-dry-run [--evidence <reviewed-json>] [--report <folder>] (read-only, no network collection)");
+            Console.WriteLine("PcBenchmark.Importer --cpu-dataset-dry-run --dataset <local-json> --source-commit <sha> [--report <folder>] (CPU only, read-only, no network/import)");
+            Console.WriteLine("PcBenchmark.Importer --storage-publication-dry-run|--publish-storage-development --input <original-csv-folder> [--report <folder>] (only reviewed RAM/SSD/HDD/USB IsPublished changes; Development only)");
             return args.Length == 0 ? 2 : 0;
         }
         using var cancellation = new CancellationTokenSource();

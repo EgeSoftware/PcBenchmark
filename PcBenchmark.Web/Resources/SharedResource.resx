@@ -188,4 +188,35 @@
 <data name="Comparability" xml:space="preserve"><value>Karşılaştırılabilirlik</value></data>
 <data name="ComparableMeasurement" xml:space="preserve"><value>Doğrulanmış ölçüm; yalnızca aynı koşullarda karşılaştırılabilir</value></data>
 <data name="NotComparableMeasurement" xml:space="preserve"><value>Karşılaştırılamaz; doğrulanmış koşullar eksik</value></data>
+<data name="Capacity" xml:space="preserve"><value>Kapasite</value></data>
+<data name="MemorySpeed" xml:space="preserve"><value>Bellek veri hızı</value></data>
+<data name="ModuleCount" xml:space="preserve"><value>Modül sayısı</value></data>
+<data name="Interface" xml:space="preserve"><value>Arayüz</value></data>
+<data name="FormFactor" xml:space="preserve"><value>Form faktörü</value></data>
+<data name="ReadSpeed" xml:space="preserve"><value>Okuma hızı</value></data>
+<data name="WriteSpeed" xml:space="preserve"><value>Yazma hızı</value></data>
+<data name="Rpm" xml:space="preserve"><value>Dönüş hızı (RPM)</value></data>
+<data name="HddCategory" xml:space="preserve"><value>Sabit diskler</value></data>
+<data name="HddCategoryDescription" xml:space="preserve"><value>Kaynak puanlarını ve varsa doğrulanmış teknik özellikleri incele.</value></data>
+<data name="UsbCategory" xml:space="preserve"><value>USB depolama</value></data>
+<data name="UsbCategoryDescription" xml:space="preserve"><value>USB ürünlerini kaynak verileriyle yan yana karşılaştır.</value></data>
+<data name="CategoryCatalogDescription" xml:space="preserve"><value>Yayınlanmış {0} donanımlarını marka, model veya parça numarasıyla ara; kaynak puanlarını incele.</value></data>
+  <data name="ModuleCapacityGb" xml:space="preserve"><value>Module capacity</value></data>
+  <data name="CasLatency" xml:space="preserve"><value>CAS latency (CL)</value></data>
+  <data name="Voltage" xml:space="preserve"><value>Voltage</value></data>
+  <data name="Ecc" xml:space="preserve"><value>ECC support (module)</value></data>
+  <data name="Registration" xml:space="preserve"><value>Registered / Unbuffered</value></data>
+  <data name="ConnectionBus" xml:space="preserve"><value>Connection bus</value></data>
+  <data name="Protocol" xml:space="preserve"><value>Storage protocol</value></data>
+  <data name="PcieGeneration" xml:space="preserve"><value>PCIe generation</value></data>
+  <data name="Tbw" xml:space="preserve"><value>Endurance (TBW)</value></data>
+  <data name="RandomReadIops" xml:space="preserve"><value>Random read IOPS</value></data>
+  <data name="RandomWriteIops" xml:space="preserve"><value>Random write IOPS</value></data>
+  <data name="DramCache" xml:space="preserve"><value>DRAM cache</value></data>
+  <data name="CacheMb" xml:space="preserve"><value>Cache capacity</value></data>
+  <data name="RecordingTechnology" xml:space="preserve"><value>Recording technology</value></data>
+  <data name="UsbStandard" xml:space="preserve"><value>USB standard</value></data>
+  <data name="UsbStandardOriginal" xml:space="preserve"><value>Original USB designation</value></data>
+  <data name="Connector" xml:space="preserve"><value>Connector</value></data>
+  <data name="DeviceClass" xml:space="preserve"><value>Device class (flash / external SSD)</value></data>
 </root>

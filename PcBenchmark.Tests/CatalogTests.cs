@@ -153,7 +153,7 @@ public sealed class CatalogTests
             await db.Database.EnsureCreatedAsync();
             var alpha = new Brand { Name = "Alpha" }; var beta = new Brand { Name = "Beta" };
             var source = new BenchmarkSource { Name = "UserBenchmark", ReferenceUrl = "https://example.invalid/source" };
-            foreach (var kind in new[] { HardwareKind.Cpu, HardwareKind.Gpu })
+            foreach (var kind in new[] { HardwareKind.Cpu, HardwareKind.Gpu, HardwareKind.Ram, HardwareKind.Ssd, HardwareKind.Hdd, HardwareKind.Usb })
             {
                 var metric = new BenchmarkMetric { Key = $"fixture-{kind}", Name = "Test metric", HardwareKind = kind,
                     MeasurementType = "fixture", Unit = null };
@@ -164,10 +164,19 @@ public sealed class CatalogTests
                         Slug = $"{kind.ToString().ToLowerInvariant()}-{i:D2}", Kind = kind, IsPublished = true };
                     h.Benchmarks.Add(new() { Source = source, Metric = metric, Value = 100 + i, Rank = i + 1, SampleCount = 10,
                         Scenario = "test", MethodologyVersion = "test", IsComparable = false, MeasuredAt = null });
+                    if (kind is HardwareKind.Ram or HardwareKind.Ssd or HardwareKind.Hdd or HardwareKind.Usb)
+                    {
+                        h.Benchmarks[0].ExternalReference = new() { Hardware = h, Source = source, IdentityKey = $"fixture-{kind}-{i}",
+                            ProviderProductId = $"fixture-{kind}-{i}", NormalizedBrand = h.Brand.Name, NormalizedModel = h.Model,
+                            SourceUrl = "https://example.invalid/source", LastFingerprint = "synthetic",
+                            PartNumbers = [new() { Value = $"TEST-{kind}-{i}", NormalizedValue = $"TEST-{kind}-{i}" }] };
+                    }
                     db.Hardware.Add(h);
                 }
             }
             db.Hardware.Add(new() { Kind = HardwareKind.Cpu, Brand = new() { Name = "Hidden brand" }, Model = "Private Processor", Slug = "hidden-processor", IsPublished = false });
+            foreach (var kind in new[] { HardwareKind.Ram, HardwareKind.Ssd, HardwareKind.Hdd, HardwareKind.Usb })
+                db.Hardware.Add(new() { Kind = kind, Brand = alpha, Model = "Private storage fixture", Slug = $"hidden-{kind.ToString().ToLowerInvariant()}", IsPublished = false });
             var reviewed = new Hardware { Kind = HardwareKind.Cpu, Brand = alpha, Model = "Reviewed Processor", Slug = "reviewed-processor", IsPublished = true };
             reviewed.Benchmarks.Add(new() { Source = new() { Name = "Reviewed source", ReferenceUrl = "https://example.invalid/reviewed" },
                 Metric = new() { Key = "reviewed-metric", Name = "Reviewed metric", HardwareKind = HardwareKind.Cpu, Unit = "points", MeasurementType = "fixture" },

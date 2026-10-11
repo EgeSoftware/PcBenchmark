@@ -15,6 +15,10 @@ public sealed class PcBenchmarkDbContext(DbContextOptions<PcBenchmarkDbContext> 
     public DbSet<HardwareExternalReference> HardwareExternalReferences => Set<HardwareExternalReference>();
     public DbSet<HardwarePartNumber> HardwarePartNumbers => Set<HardwarePartNumber>();
     public DbSet<BenchmarkImportBatch> BenchmarkImportBatches => Set<BenchmarkImportBatch>();
+    public DbSet<SpecificationDataSource> SpecificationDataSources => Set<SpecificationDataSource>();
+    public DbSet<StorageFieldObservation> StorageFieldObservations => Set<StorageFieldObservation>();
+    public DbSet<HddSpecification> HddSpecifications => Set<HddSpecification>();
+    public DbSet<UsbSpecification> UsbSpecifications => Set<UsbSpecification>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -113,5 +117,6 @@ public sealed class PcBenchmarkDbContext(DbContextOptions<PcBenchmarkDbContext> 
             e.ToTable("PopularComparisons", t => t.HasCheckConstraint("CK_Comparison_DifferentHardware", "[LeftHardwareId] <> [RightHardwareId]"));
         });
         CsvImportConfiguration.Configure(b);
+        StorageEvidenceConfiguration.Configure(b);
     }
 }

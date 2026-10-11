@@ -18,7 +18,7 @@ public sealed record CpuSpecificationDryRunReport(DateTimeOffset ObservedAt, Cpu
     string Mode = "ReadOnlyAnalysis", int SavedRows = 0, bool ImportSupported = false);
 
 // No SaveChanges, ExecuteUpdate, migration or HTTP client. Consumes manually reviewed local evidence only.
-public sealed class CpuSpecificationAnalysis(PcBenchmarkDbContext db, TimeProvider? clock = null)
+public sealed partial class CpuSpecificationAnalysis(PcBenchmarkDbContext db, TimeProvider? clock = null)
 {
     private readonly TimeProvider time = clock ?? TimeProvider.System;
     public async Task<CpuSpecificationDryRunReport> RunAsync(CpuEvidenceManifest manifest, CancellationToken ct = default)

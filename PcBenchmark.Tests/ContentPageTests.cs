@@ -78,6 +78,7 @@ public sealed class ContentPageTests
             }
         }
         public Task<Hardware?> FindAsync(HardwareKind kind, string slug, CancellationToken cancellationToken) => Task.FromResult(hardware.FirstOrDefault(h => h.Kind == kind && h.Slug == slug));
+        public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, CancellationToken cancellationToken) => SearchAsync(kind, query, null, cancellationToken);
         public Task<CatalogPage> SearchAsync(HardwareKind kind, string? query, IReadOnlyCollection<string>? brands, CancellationToken cancellationToken) => Task.FromResult(new CatalogPage(CatalogAvailability.Available,
             hardware.Where(h => h.Kind == kind).Select(h => new HardwareOption(h.Id, h.Slug, h.Model, h.Kind)).ToList()));
         public Task<IReadOnlyList<ComparisonLink>> PopularAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<ComparisonLink>>([new(new(1, hardware[0].Slug, hardware[0].Model, HardwareKind.Cpu), new(2, hardware[1].Slug, hardware[1].Model, HardwareKind.Cpu))]);

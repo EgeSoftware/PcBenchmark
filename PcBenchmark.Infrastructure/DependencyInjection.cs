@@ -15,6 +15,7 @@ public static class DependencyInjection
     {
         var connection = configuration.GetConnectionString("PcBenchmark");
         services.AddMemoryCache();
+        services.AddSingleton(new StorageEvidenceVisibility(configuration.GetValue<bool>("StorageSpecifications:ReadApprovedEvidence")));
         services.AddSingleton(sp => new CatalogVisibilityPolicy(sp.GetService<IHostEnvironment>()?.IsDevelopment() == true));
         services.AddDbContext<PcBenchmarkDbContext>(o =>
         {

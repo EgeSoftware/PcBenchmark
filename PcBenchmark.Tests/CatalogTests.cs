@@ -49,11 +49,14 @@ public sealed class CatalogTests
         var alpha = await catalog.SearchPageAsync(HardwareKind.Cpu, new("ALPHA", PageSize: 100), default);
         Assert.Equal(26, alpha.TotalCount);
         var brand = Assert.Single(alpha.Brands!, b => b.Name == "Alpha");
-        var filtered = await catalog.SearchPageAsync(HardwareKind.Cpu, new("Processor", BrandId: brand.Id), default);
+        var filtered = await catalog.SearchPageAsync(
+    HardwareKind.Cpu,
+    new("Processor", BrandIds: [brand.Id]),
+    default);
         Assert.Equal(26, filtered.TotalCount);
         Assert.DoesNotContain(filtered.Brands!, b => b.Name == "Hidden brand");
         Assert.Equal(0, (await catalog.SearchPageAsync(HardwareKind.Cpu, new("' OR 1=1--"), default)).TotalCount);
-        Assert.Equal(0, (await catalog.SearchPageAsync(HardwareKind.Cpu, new(BrandId: 99999), default)).TotalCount);
+        Assert.Equal(0, (await catalog.SearchPageAsync(HardwareKind.Cpu, new(BrandIds: [99999]), default)).TotalCount);
         var beyond = await catalog.SearchPageAsync(HardwareKind.Cpu, new(Page: int.MaxValue, PageSize: 100000), default);
         Assert.Equal(100, beyond.PageSize); Assert.Equal(1, beyond.Page); Assert.Equal(51, beyond.Items.Count);
     }

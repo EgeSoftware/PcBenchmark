@@ -1,43 +1,964 @@
 @model CatalogView
-@{ var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; var kind = Model.Kind.ToString().ToLowerInvariant(); var request = Model.Request ?? new CatalogQuery(Model.Query); }
-<section class="page-heading"><span class="section-kicker">@L["HardwareCatalog"]</span><h1>@L["CatalogHeading", kind.ToUpperInvariant()]</h1><p class="muted">@L["CategoryCatalogDescription", kind.ToUpperInvariant()]</p></section>
-<form asp-route="catalog" asp-route-culture="@culture" asp-route-kind="@kind" method="get" class="panel mb-4" data-loading-form>
-    <label class="form-label" for="query">@L["FindHardware"]</label><div class="input-group"><input type="search" id="query" name="q" class="form-control" maxlength="100" value="@Model.Query" placeholder="@L["SearchPlaceholder"]" /><button class="btn btn-primary" type="submit">@L["Search"]</button></div>
-    <div class="row g-3 mt-1">
-        <div class="col-md-6"><label for="brand" class="form-label">@L["Brand"]</label><select id="brand" name="brandId" class="form-select"><option value="">@L["AllBrands"]</option>@foreach (var brand in Model.Catalog.Brands ?? []) { <option value="@brand.Id" selected="@(request.BrandId == brand.Id)">@brand.Name (@brand.Count)</option> }</select></div>
-        <div class="col-md-6"><label for="sort" class="form-label">@L["Sort"]</label><select id="sort" name="sort" class="form-select">@foreach (var sort in new[] { ("az", "SortAz"), ("za", "SortZa"), ("score-desc", "SortScoreDesc"), ("score-asc", "SortScoreAsc"), ("rank", "SortRank"), ("samples", "SortSamples") }) { <option value="@sort.Item1" selected="@(request.Sort == sort.Item1)">@L[sort.Item2]</option> }</select></div>
-    </div>
-    <input type="hidden" name="pageSize" value="@Model.Catalog.PageSize" />
-</form>
-<p class="muted small">@L["SourceSortCaveat"]</p>
-<partial name="_CatalogNotice" model="Model.Catalog.Availability" />
-@if (Model.Catalog.Items.Count == 0)
-{
-    @if (Model.Catalog.Availability == CatalogAvailability.Available) { <div class="panel mb-5"><h2 class="h5">@L["NoCatalogResults"]</h2><p class="muted mb-0">@L["TryCatalogFilters"]</p></div> }
-    else { <partial name="_EmptyState" /> }
+
+@{
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var kind = Model.Kind.ToString().ToLowerInvariant();
+    var request = Model.Request ?? new CatalogQuery(Model.Query);
 }
-else
+
+<section class="page-heading">
+    <span class="section-kicker">@L["HardwareCatalog"]</span>
+    <h1>@L["CatalogHeading", kind.ToUpperInvariant()]</h1>
+    <p class="muted">@L["CategoryCatalogDescription", kind.ToUpperInvariant()]</p>
+</section>
+<form asp-route="catalog"
+	  asp-route-culture="@culture"
+	  asp-route-kind="@kind"
+	  method="get"
+	  data-loading-form>
+<div class="row g-4">
+    <aside class="col-lg-3">
+            <div class="panel mb-4 catalog-filter-panel">
+            <div class="row g-3 mt-1">
+                @if (Model.Kind == HardwareKind.Gpu)
+                {
+                    var selectedGpuModels = Context.Request.Query["gpuManufacturer"].ToArray();
+                    var gpuModelOptions = new[] { "AMD", "NVIDIA", "Intel" };
+                    var visibleGpuModels = selectedGpuModels.Length > 0
+                        ? gpuModelOptions.Where(model => selectedGpuModels.Contains(model)).ToArray()
+                        : gpuModelOptions;
+
+                    <div class="col-12">
+                        <fieldset>
+                            <legend class="form-label">Model</legend>
+                            @foreach (var gpuModel in visibleGpuModels)
 {
-    <p class="muted small">@L["CatalogResultCount", Math.Max(Model.Catalog.TotalCount, Model.Catalog.Items.Count)]</p>
-    <div class="row g-3 mb-5">@foreach (var item in Model.Catalog.Items)
-    {
-        <div class="col-sm-6 col-lg-4"><article class="panel hardware-card"><span class="category-icon"><i class="bi @(Model.Kind == HardwareKind.Cpu ? "bi-cpu" : Model.Kind == HardwareKind.Gpu ? "bi-gpu-card" : Model.Kind == HardwareKind.Ram ? "bi-memory" : Model.Kind == HardwareKind.Hdd ? "bi-device-hdd" : Model.Kind == HardwareKind.Usb ? "bi-usb-drive" : "bi-device-ssd")" aria-hidden="true"></i></span><h2 class="h5 mt-3">@item.Name</h2>
-            @if (item.Benchmark is { } benchmark)
+    <label class="d-block">
+        <input type="checkbox"
+               name="gpuManufacturer"
+               value="@gpuModel"
+               checked="@(selectedGpuModels.Contains(gpuModel))"
+               data-auto-submit />
+        @gpuModel
+    </label>
+}
+                        </fieldset>
+                    </div>
+                }
+                @if (Model.Kind != HardwareKind.Ram && Model.Kind != HardwareKind.Ssd && Model.Kind != HardwareKind.Hdd && Model.Kind != HardwareKind.Usb)
+{
+                <div class="col-12">
+                    <fieldset>
+                        <legend class="form-label">@L["Brand"]</legend>
+
+                        @{
+                            var selectedBrandIds = request.BrandIds ?? [];
+                            var brands = Model.Catalog.Brands ?? [];
+                            if (Model.Kind == HardwareKind.Gpu)
+{
+    brands = brands
+        .Where(brand => !string.Equals(
+            brand.Name, "AMD", StringComparison.OrdinalIgnoreCase))
+        .ToArray();
+}
+                            var visibleBrands = selectedBrandIds.Count > 0
+                                ? brands.Where(brand => selectedBrandIds.Contains(brand.Id))
+                                : brands;
+                        }
+
+                        @{
+    var brandList = visibleBrands.ToArray();
+    var firstBrands = brandList.Take(7);
+    var moreBrands = brandList.Skip(7).ToArray();
+}
+
+@foreach (var brand in firstBrands)
+{
+    <label class="d-block">
+        <input type="checkbox"
+               name="brandIds"
+               value="@brand.Id"
+               checked="@(selectedBrandIds.Contains(brand.Id))"
+               data-auto-submit />
+        @brand.Name (@brand.Count)
+    </label>
+}
+
+@if (moreBrands.Length > 0)
+{
+    <details class="catalog-more-options">
+        <summary>
+    <span class="show-more">Daha fazlasını gör</span>
+    <span class="show-less">Daha Az Bilgi Göster</span>
+</summary>
+        @foreach (var brand in moreBrands)
+        {
+            <label class="d-block">
+                <input type="checkbox"
+                       name="brandIds"
+                       value="@brand.Id"
+                       checked="@(selectedBrandIds.Contains(brand.Id))"
+                       data-auto-submit />
+                @brand.Name (@brand.Count)
+            </label>
+        }
+    </details>
+}
+                    </fieldset>
+                </div>
+                }
+                @if (Model.Kind == HardwareKind.Ram)
+{
+    var ramBrandOptions = "Patriot|Kingston|Corsair|Crucial|Mushkin|XPG|G.Skill|KLEVV|Goodram|Twinmos|Samsung|Lexar|Geil|Adata|Hi-Level|Acer|Addlink|Afox|Agi|Alka|Apacer|Apple|Arktek|Asboard|Asrock|Asus|Bigboy|Biostar|Biwin|Bory|Bugatek|Casper|Cisco|Codegen|Colorful|Dahua|Dell|Dragos|Elixir|Everest|Exotic|Exper|Fimer|G&G|Game Master|GameRaider|Gigabyte|Grundig|Hiksemi|Hikvision|HMD|HP|HPE|Huawei|Hynix|HyperX|IBM|Inno3D|Izoly|Keepro|Kingfast|Lenovo|Longline|Marmara|Micron|MSI|Nanya|Neoforza|Netac|Nitro|OCZ|Oloy|Oreton|Oscoo|Owc|Platoon|Pny|Predator|Primecom|Quick|Rama|Ramtech|Redline|Seclife|Silicon Power|Skhynix|Smart|Synology|Team|Thermaltake|Thor|Thull|Timetec|Toshiba|Transcend|Trident|Tuba|Turbox|Uğur|V-Color|Viking|Volar|Vortex|Warp|Wchudisk|Zeiron|Zeppelin".Split('|');
+
+    var selectedRamBrands = Context.Request.Query["ramBrand"].ToArray();
+    var visibleRamBrands = selectedRamBrands.Length > 0
+        ? ramBrandOptions.Where(brand => selectedRamBrands.Contains(brand)).ToArray()
+        : ramBrandOptions;
+    var firstRamBrands = visibleRamBrands.Take(7).ToArray();
+    var moreRamBrands = visibleRamBrands.Skip(7).ToArray();
+
+    <div class="col-12">
+        <fieldset>
+            <legend class="form-label">Markalar</legend>
+
+            @foreach (var brand in firstRamBrands)
             {
-                <p class="small mb-1">@L["SourceScore"]: <strong>@benchmark.Value.ToString("N2")</strong> @benchmark.Unit</p>
-                <p class="muted small">@L["Rank"]: @(benchmark.Rank?.ToString() ?? L["NotAvailable"]) · @L["Samples"]: @(benchmark.Samples?.ToString("N0") ?? L["NotAvailable"])</p>
-                <span class="muted small d-block">@benchmark.SourceName</span>
-                @if (Uri.TryCreate(benchmark.SourceUrl, UriKind.Absolute, out var sourceUrl) && sourceUrl.Scheme == "https") { <a href="@sourceUrl.AbsoluteUri" target="_blank" rel="noopener noreferrer" class="small">@L["ViewSource"]</a> }
+                <label class="d-block">
+                    <input type="checkbox"
+                           name="ramBrand"
+                           value="@brand"
+                           checked="@(selectedRamBrands.Contains(brand))"
+                           data-auto-submit />
+                    @brand
+                </label>
             }
-            <div class="hardware-card-actions"><a asp-route="detail" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-slug="@item.Slug" class="card-link">@L["ViewDetails"] <i class="bi bi-arrow-right" aria-hidden="true"></i></a><button type="button" class="btn btn-outline-secondary" data-compare-add data-id="@item.Id" data-slug="@item.Slug" data-name="@item.Name" data-kind="@kind" aria-pressed="false">@L["Compare"]</button></div>
-        </article></div>
-    }</div>
-    @if (Model.Catalog.TotalPages > 1)
+
+            @if (moreRamBrands.Length > 0)
+            {
+                <details class="catalog-more-options">
+                    <summary>
+                        <span class="show-more">Daha fazlasını gör</span>
+                        <span class="show-less">Daha Az Bilgi Göster</span>
+                    </summary>
+
+                    @foreach (var brand in moreRamBrands)
+                    {
+                        <label class="d-block">
+                            <input type="checkbox"
+                                   name="ramBrand"
+                                   value="@brand"
+                                   checked="@(selectedRamBrands.Contains(brand))"
+                                   data-auto-submit />
+                            @brand
+                        </label>
+                    }
+                </details>
+            }
+        </fieldset>
+    </div>
+}
+                @if (Model.Kind == HardwareKind.Ssd)
+                {
+                    var ssdBrands = "Kingston|Samsung|Western Digital|Kioxia|MSI|Colorful|Hiksemi|Hi-Level|Lexar|Hikvision|Crucial|Goodram|Micron|Addlink|MLD|Acer|Adata|Afox|Agi|Alpin|Apaper|Apple|Bigboy|Biwin|Bory|Bugatek|Codegen|Corsair|Dahua|Dell|DM|Everest|Ezcool|Fury|Geil|Gigabyte|HP|HPE|Huawei|imation|Inno3D|Intel|Intenso|Izoly|James Donkey|Kingfast|Kingspec|KLEVV|Lenovo|Leven|Longline|Mushkin|Netac|Oscoo|Pars|Pars Power|Patriot|Pny|Rexdragon|Ridata|SanDisk|Seagate|Silicon Power|Simple|Skhynix|Stormax|Synology|Team|Thull|Timetec|Transcend|Turbox|Twinmos|Verbatim|Wibtek|Xaser|XPG".Split('|');
+                    var selectedSsdBrands = Context.Request.Query["ssdBrand"].ToArray();
+                    var visibleSsdBrands = selectedSsdBrands.Length > 0
+                        ? ssdBrands.Where(brand => selectedSsdBrands.Contains(brand)).ToArray()
+                        : ssdBrands;
+                    var firstSsdBrands = visibleSsdBrands.Take(7).ToArray();
+                    var moreSsdBrands = visibleSsdBrands.Skip(7).ToArray();
+
+                    <div class="col-12">
+                        <fieldset>
+                            <legend class="form-label">Markalar</legend>
+                            @foreach (var brand in firstSsdBrands)
+                            {
+                                <label class="d-block">
+                                    <input type="checkbox" name="ssdBrand" value="@brand"
+                                           checked="@(selectedSsdBrands.Contains(brand))"
+                                           data-auto-submit />
+                                    @brand
+                                </label>
+                            }
+                            @if (moreSsdBrands.Length > 0)
+                            {
+                                <details class="catalog-more-options">
+                                    <summary>
+                                        <span class="show-more">Daha fazlasını gör</span>
+                                        <span class="show-less">Daha Az Bilgi Göster</span>
+                                    </summary>
+                                    @foreach (var brand in moreSsdBrands)
+                                    {
+                                        <label class="d-block">
+                                            <input type="checkbox" name="ssdBrand" value="@brand"
+                                                   checked="@(selectedSsdBrands.Contains(brand))"
+                                                   data-auto-submit />
+                                            @brand
+                                        </label>
+                                    }
+                                </details>
+                            }
+                        </fieldset>
+                    </div>
+                }
+                @if (Model.Kind == HardwareKind.Hdd)
+                {
+                    var hddBrands = "Acasis|Adata|Alfais|Ally|Ancheyn|Asus|Bix|Bugatek|Classone|Codegen|Concord|Dark|Daytona|Dell|Digitus|DM|Everest|Frisby|Gabble|Goodram|Hadron|Hiksemi|Hitachi|HPE|Hytech|Icy Dock|Intenso|Kingston|Lacie|Lexar|Lunatic|Mack|Maxgo|Npo|Orico|Patriot|PowerGate|PrimeX|Samsung|SanDisk|Seagate|Sharge|S-link|Synology|Techmaster|Toshiba|Transcend|UGREEN|VegGieg|Verbatim|Western Digital".Split('|');
+                    var selectedHddBrands = Context.Request.Query["hddBrand"].ToArray();
+                    var visibleHddBrands = selectedHddBrands.Length > 0
+                        ? hddBrands.Where(brand => selectedHddBrands.Contains(brand)).ToArray()
+                        : hddBrands;
+                    var firstHddBrands = visibleHddBrands.Take(7).ToArray();
+                    var moreHddBrands = visibleHddBrands.Skip(7).ToArray();
+
+                    <div class="col-12">
+                        <fieldset>
+                            <legend class="form-label">Markalar</legend>
+                            @foreach (var brand in firstHddBrands)
+                            {
+                                <label class="d-block">
+                                    <input type="checkbox" name="hddBrand" value="@brand"
+                                           checked="@(selectedHddBrands.Contains(brand))"
+                                           data-auto-submit />
+                                    @brand
+                                </label>
+                            }
+                            @if (moreHddBrands.Length > 0)
+                            {
+                                <details class="catalog-more-options" open="@(moreHddBrands.Any(selectedHddBrands.Contains))">
+                                    <summary>
+                                        <span class="show-more">Daha fazlasını gör</span>
+                                        <span class="show-less">Daha Az Bilgi Göster</span>
+                                    </summary>
+                                    @foreach (var brand in moreHddBrands)
+                                    {
+                                        <label class="d-block">
+                                            <input type="checkbox" name="hddBrand" value="@brand"
+                                                   checked="@(selectedHddBrands.Contains(brand))"
+                                                   data-auto-submit />
+                                            @brand
+                                        </label>
+                                    }
+                                </details>
+                            }
+                        </fieldset>
+                    </div>
+                }
+                @if (Model.Kind == HardwareKind.Usb)
+                {
+                    var usbBrands = "Acer|Adata|Apacer|Auris|Bugatek|Concord|Corsair|Dahua|Dell|DM|Elba|Everon|Faster|Galio|GoSmart|Hiksemi|Hikvision|Hi-Level|Inca|Intenso|iDiskk|Kingston|Kioxia|Kodak|Lenovo|Lexar|LinkTech|Maxgo|Microsoft|Netac|Oppo|Orico|Patriot|Philips|Powerway|Reeder|Samsung|SanDisk|Sedef|Simex|S-link|Sony|Sprange|Sunix|Syrox|Team|Techmaster|Torima|Verbatim|Vothoon|Xiaomi|XO|Zore".Split('|');
+                    var selectedUsbBrands = Context.Request.Query["usbBrand"].ToArray();
+                    var visibleUsbBrands = selectedUsbBrands.Length > 0
+                        ? usbBrands.Where(brand => selectedUsbBrands.Contains(brand)).ToArray()
+                        : usbBrands;
+                    var firstUsbBrands = visibleUsbBrands.Take(7).ToArray();
+                    var moreUsbBrands = visibleUsbBrands.Skip(7).ToArray();
+
+                    <div class="col-12">
+                        <fieldset>
+                            <legend class="form-label">Markalar</legend>
+                            @foreach (var brand in firstUsbBrands)
+                            {
+                                <label class="d-block">
+                                    <input type="checkbox" name="usbBrand" value="@brand"
+                                           checked="@(selectedUsbBrands.Contains(brand))"
+                                           data-auto-submit />
+                                    @brand
+                                </label>
+                            }
+                            @if (moreUsbBrands.Length > 0)
+                            {
+                                <details class="catalog-more-options" open="@(moreUsbBrands.Any(selectedUsbBrands.Contains))">
+                                    <summary>
+                                        <span class="show-more">Daha fazlasını gör</span>
+                                        <span class="show-less">Daha Az Bilgi Göster</span>
+                                    </summary>
+                                    @foreach (var brand in moreUsbBrands)
+                                    {
+                                        <label class="d-block">
+                                            <input type="checkbox" name="usbBrand" value="@brand"
+                                                   checked="@(selectedUsbBrands.Contains(brand))"
+                                                   data-auto-submit />
+                                            @brand
+                                        </label>
+                                    }
+                                </details>
+                            }
+                        </fieldset>
+                    </div>
+                }
+                <div class="col-md-6">
+                    <label for="sort" class="form-label">@L["Sort"]</label>
+                    <select id="sort"
+                            name="sort"
+                            class="form-select"
+                            data-auto-submit>
+                        @foreach (var sort in new[]
+                        {
+                            ("az", "SortAz"),
+                            ("za", "SortZa"),
+                            ("score-desc", "SortScoreDesc"),
+                            ("score-asc", "SortScoreAsc"),
+                            ("rank", "SortRank"),
+                            ("samples", "SortSamples")
+                        })
+                        {
+                            <option value="@sort.Item1"
+                                    selected="@(request.Sort == sort.Item1)">
+                                @L[sort.Item2]
+                            </option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            @if (Model.Kind == HardwareKind.Cpu)
+            {
+                <fieldset class="mt-3">
+                    <legend class="form-label">@L["Cores"]</legend>
+
+                    @{
+                        var selectedCoreCounts = request.CoreCounts ?? [];
+                        var coreChoices = new[] { 16, 12, 8, 6, 5, 4, 3 };
+                        var visibleCoreChoices = selectedCoreCounts.Count > 0
+                            ? coreChoices.Where(core => selectedCoreCounts.Contains(core)).ToArray()
+                            : coreChoices;
+                    }
+
+                    @foreach (var core in visibleCoreChoices)
+                    {
+                        <label class="d-block">
+                            <input type="checkbox"
+                                   name="coreCounts"
+                                   value="@core"
+                                   checked="@(selectedCoreCounts.Contains(core))"
+                                   data-auto-submit />
+                            @core
+                        </label>
+                    }
+                </fieldset>
+
+                <fieldset class="mt-3">
+                    <legend class="form-label">CPU Yuvası</legend>
+
+                    @{
+                        var selectedSockets = request.Sockets ?? [];
+                        var socketChoices = new[] { "AMD", "Intel" };
+                        var visibleSocketChoices = selectedSockets.Count > 0
+                            ? socketChoices
+                                .Where(socket => selectedSockets.Contains(
+                                    socket, StringComparer.OrdinalIgnoreCase))
+                                .ToArray()
+                            : socketChoices;
+                    }
+
+                    @foreach (var socket in visibleSocketChoices)
+                    {
+                        <label class="d-block">
+                            <input type="checkbox"
+                                   name="sockets"
+                                   value="@socket"
+                                   checked="@(selectedSockets.Contains(
+                                                                   socket, StringComparer.OrdinalIgnoreCase))"
+                                   data-auto-submit />
+                            @socket
+                        </label>
+                    }
+                </fieldset>
+            }
+            @if (Model.Kind == HardwareKind.Cpu)
+            {
+                <fieldset class="mt-3">
+                    <legend class="form-label">İşlemci Hızı</legend>
+
+                    @foreach (var speed in new[]
+                    {
+            ("1-1.59", "1 ila 1.59 GHz"),
+            ("1.60-1.79", "1.60 ila 1.79 GHz"),
+            ("1.80-1.99", "1.80 ila 1.99 GHz"),
+            ("2.00-2.49", "2.00 ila 2.49 GHz"),
+            ("2.50-2.99", "2.50 ila 2.99 GHz"),
+            ("3.00-3.49", "3.00 ila 3.49 GHz"),
+            ("3.50-3.99", "3.50 ila 3.99 GHz"),
+            ("4.0+", "4.0 GHz ve Üzeri")
+        })
+                    {
+                        <label class="d-block">
+                            <input type="checkbox"
+                                        name="clockRanges"
+                                        value="@speed.Item1"
+                                        checked="@(request.ClockRanges?.Contains(speed.Item1) == true)"
+                                        data-auto-submit />
+                            @speed.Item2
+                        </label>
+                    }
+                </fieldset>
+            }
+            @if (Model.Kind == HardwareKind.Gpu)
+{
+        var gpuFilterGroups = new[]
+        {
+            (Name: "gpuMemoryType", Title: "VRAM", Options: new[]
+            {
+                (Value: "GDDR3", Label: "GDDR3"),
+                (Value: "GDDR4", Label: "GDDR4"),
+                (Value: "GDDR5", Label: "GDDR5"),
+                (Value: "GDDR6", Label: "GDDR6"),
+                (Value: "GDDR6X", Label: "GDDR6X"),
+                (Value: "GDDR7", Label: "GDDR7")
+            }),
+            (Name: "gpuInterface", Title: "Grafik Kartı Arayüzü", Options: new[]
+            {
+                (Value: "AGP", Label: "AGP"),
+                (Value: "PCI-Express", Label: "PCI Express"),
+                (Value: "Integrated", Label: "Tümleşik")
+            }),
+            (Name: "gpuUsage", Title: "Kullanım Alanları", Options: new[]
+            {
+                (Value: "Office", Label: "Ofis"),
+                (Value: "Gaming", Label: "Oyun"),
+                (Value: "Professional", Label: "Profesyonel")
+            }),
+            (Name: "gpuOutput", Title: "Video Çıkış Arayüzü", Options: new[]
+            {
+                (Value: "DisplayPort", Label: "DisplayPort"),
+                (Value: "HDMI", Label: "HDMI"),
+                (Value: "DVI", Label: "DVI"),
+                (Value: "MiniDisplayPort", Label: "Mini DisplayPort"),
+                (Value: "PCI-Express", Label: "PCI Express"),
+                (Value: "USB", Label: "USB"),
+                (Value: "VGA", Label: "VGA")
+            }),
+            (Name: "gpuLength", Title: "Uzunluk", Options: new[]
+            {
+                (Value: "up-to-19", Label: "En Fazla 19 cm"),
+                (Value: "20-24", Label: "20-24 cm"),
+                (Value: "25-29", Label: "25-29 cm"),
+                (Value: "30-plus", Label: "30 cm ve Üzeri")
+            }),
+            (Name: "gpuWidth", Title: "Genişlik", Options: new[]
+            {
+                (Value: "up-to-9.9", Label: "En Fazla 9,9 cm"),
+                (Value: "10-12.9", Label: "10-12,9 cm"),
+                (Value: "13-14.9", Label: "13-14,9 cm"),
+                (Value: "15-plus", Label: "15 cm ve Üzeri")
+            }),
+            (Name: "gpuChip", Title: "Grafik İşlemci Yardımcısı", Options: new[]
+{
+    (Value: "RTX-5080", Label: "NVIDIA GeForce RTX 5080"),
+    (Value: "RTX-5070-Ti", Label: "NVIDIA GeForce RTX 5070 Ti"),
+    (Value: "RTX-5070", Label: "NVIDIA GeForce RTX 5070"),
+    (Value: "RX-580", Label: "AMD Radeon RX 580"),
+    (Value: "RX-6800", Label: "AMD Radeon RX 6800"),
+    (Value: "RTX-3060", Label: "NVIDIA GeForce RTX 3060"),
+    (Value: "RTX-3090", Label: "NVIDIA GeForce RTX 3090"),
+    (Value: "FirePro-2270", Label: "AMD FirePro 2270"),
+    (Value: "HD-6450", Label: "AMD Radeon HD 6450"),
+    (Value: "R5-230", Label: "AMD Radeon R5 230"),
+    (Value: "RX-550", Label: "AMD Radeon RX 550"),
+    (Value: "RX-560", Label: "AMD Radeon RX 560"),
+    (Value: "RX-5600-XT", Label: "AMD Radeon RX 5600 XT"),
+    (Value: "RX-7900-XTX", Label: "AMD Radeon RX 7900 XTX"),
+    (Value: "Iris-Plus-640", Label: "Intel Iris Plus Graphics 640"),
+    (Value: "GT-1030", Label: "NVIDIA GeForce GT 1030"),
+    (Value: "GT-710", Label: "NVIDIA GeForce GT 710"),
+    (Value: "GT-730", Label: "NVIDIA GeForce GT 730"),
+    (Value: "GT-740", Label: "NVIDIA GeForce GT 740"),
+    (Value: "GTX-1060", Label: "NVIDIA GeForce GTX 1060"),
+    (Value: "GTX-750-TI", Label: "NVIDIA GeForce GTX 750 TI"),
+    (Value: "RTX-3050", Label: "NVIDIA GeForce RTX 3050"),
+    (Value: "RTX-4060-Ti", Label: "NVIDIA GeForce RTX 4060 Ti"),
+    (Value: "RTX-5090", Label: "NVIDIA GeForce RTX 5090"),
+    (Value: "Quadro-RTX-5000", Label: "NVIDIA Quadro RTX 5000")
+}),
+            (Name: "gpuMemorySize", Title: "Grafik Belleği", Options: new[]
+            {
+                (Value: "up-to-2", Label: "En Fazla 2 GB"),
+                (Value: "3-4", Label: "3-4 GB"),
+                (Value: "5-6", Label: "5-6 GB"),
+                (Value: "6-7", Label: "6-7 GB"),
+                (Value: "8-plus", Label: "8 GB ve Üzeri")
+            }),
+            (Name: "gpuSeries", Title: "GPU Serisi", Options: new[]
+            {
+                (Value: "AMD-RX-7000", Label: "AMD Radeon RX 7000 Serisi"),
+                (Value: "AMD-RX-6000", Label: "AMD RX 6000 Serisi"),
+                (Value: "NVIDIA-Quadro", Label: "NVIDIA Quadro"),
+                (Value: "NVIDIA-RTX-30", Label: "NVIDIA RTX 30 Serisi"),
+                (Value: "NVIDIA-RTX-40", Label: "NVIDIA RTX 40 Serisi"),
+                (Value: "NVIDIA-RTX-50", Label: "NVIDIA RTX 50 Serisi")
+            })
+        };
+
+    foreach (var group in gpuFilterGroups)
+{
+    var selectedValues = Context.Request.Query[group.Name].ToArray();
+    var visibleOptions = selectedValues.Length > 0
+        ? group.Options.Where(option => selectedValues.Contains(option.Value)).ToArray()
+        : group.Options;
+
+    var optionList = visibleOptions.ToArray();
+    var firstOptions = group.Name == "gpuChip"
+        ? optionList.Take(7).ToArray()
+        : optionList;
+    var moreOptions = group.Name == "gpuChip"
+        ? optionList.Skip(7).ToArray()
+        : optionList.Take(0).ToArray();
+
+    <fieldset class="mt-3">
+        <legend class="form-label">@group.Title</legend>
+
+        @foreach (var option in firstOptions)
+        {
+            <label class="d-block">
+                <input type="checkbox"
+                       name="@group.Name"
+                       value="@option.Value"
+                       checked="@(selectedValues.Contains(option.Value))"
+                       data-auto-submit />
+                @option.Label
+            </label>
+        }
+
+        @if (moreOptions.Length > 0)
+        {
+            <details class="catalog-more-options">
+                <summary>
+    <span class="show-more">Daha fazlasını gör</span>
+    <span class="show-less">Daha Az Bilgi Göster</span>
+</summary>
+                @foreach (var option in moreOptions)
+                {
+                    <label class="d-block">
+                        <input type="checkbox"
+                               name="@group.Name"
+                               value="@option.Value"
+                               checked="@(selectedValues.Contains(option.Value))"
+                               data-auto-submit />
+                        @option.Label
+                    </label>
+                }
+            </details>
+        }
+    </fieldset>
+}
+}
+            @if (Model.Kind == HardwareKind.Ram)
+{
+    var ramFilterGroups = new[]
     {
-        <nav aria-label="@L["Pagination"]" class="d-flex align-items-center justify-content-between mb-5">
-            @if (Model.Catalog.Page > 1) { <a class="btn btn-outline-secondary" asp-route="catalog" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-q="@request.Search" asp-route-brandId="@request.BrandId" asp-route-sort="@request.Sort" asp-route-pageSize="@Model.Catalog.PageSize" asp-route-page="@(Model.Catalog.Page - 1)">@L["PreviousPage"]</a> } else { <span></span> }
-            <span class="muted small" aria-live="polite">@L["CatalogPageNumber", Model.Catalog.Page, Model.Catalog.TotalPages]</span>
-            @if (Model.Catalog.Page < Model.Catalog.TotalPages) { <a class="btn btn-outline-secondary" asp-route="catalog" asp-route-culture="@culture" asp-route-kind="@kind" asp-route-q="@request.Search" asp-route-brandId="@request.BrandId" asp-route-sort="@request.Sort" asp-route-pageSize="@Model.Catalog.PageSize" asp-route-page="@(Model.Catalog.Page + 1)">@L["NextPage"]</a> } else { <span></span> }
-        </nav>
+        (
+            Name: "ramBrand",
+            Title: "Markalar",
+            Options: "Patriot|Kingston|Corsair|Crucial|Mushkin|XPG|G.Skill|KLEVV|Goodram|Twinmos|Samsung|Lexar|Geil|Adata|Hi-Level|Acer|Addlink|Afox|Agi|Alka|Apacer|Apple|Arktek|Asboard|Asrock|Asus|Bigboy|Biostar|Biwin|Bory|Bugatek|Casper|Cisco|Codegen|Colorful|Dahua|Dell|Dragos|Elixir|Everest|Exotic|Exper|Fimer|G&G|Game Master|GameRaider|Gigabyte|Grundig|Hiksemi|Hikvision|HMD|HP|HPE|Huawei|Hynix|HyperX|IBM|Inno3D|Izoly|Keepro|Kingfast|Lenovo|Longline|Marmara|Micron|MSI|Nanya|Neoforza|Netac|Nitro|OCZ|Oloy|Oreton|Oscoo|Owc|Platoon|Pny|Predator|Primecom|Quick|Rama|Ramtech|Redline|Seclife|Silicon Power|Skhynix|Smart|Synology|Team|Thermaltake|Thor|Thull|Timetec|Toshiba|Transcend|Trident|Tuba|Turbox|Uğur|V-Color|Viking|Volar|Vortex|Warp|Wchudisk|Zeiron|Zeppelin".Split('|')
+        ),
+        (
+            Name: "ramType",
+            Title: "Tipi",
+            Options: "DDR|DDR2|DDR3|DDR4|DDR5".Split('|')
+        ),
+        (
+            Name: "ramFormFactor",
+            Title: "Form Faktörü",
+            Options: "DIMM|SO-DIMM".Split('|')
+        ),
+        (
+            Name: "ramFrequency",
+            Title: "Frekans",
+            Options: "133 MHz|333 MHz|400 MHz|667 MHz|800 MHz|1066 MHz|1333 MHz|1600 MHz|1866 MHz|2133 MHz|2400 MHz|2666 MHz|2933 MHz|3000 MHz|3200 MHz|3466 MHz|3600 MHz|3733 MHz|4000 MHz|4133 MHz|4266 MHz|4400 MHz|4600 MHz|4800 MHz|5200 MHz|5600 MHz|6000 MHz|6200 MHz|6400 MHz|6600 MHz|6800 MHz|7000 MHz|7200 MHz|7400 MHz|7600 MHz|7800 MHz|8000 MHz|8200 MHz".Split('|')
+        ),
+        (
+            Name: "ramCasLatency",
+            Title: "CAS Gecikmesi",
+            Options: "CL3|CL5|CL6|CL7|CL9|CL10|CL11|CL13|CL14|CL15|CL16|CL17|CL18|CL19|CL20|CL21|CL22|CL28|CL30|CL32|CL34|CL36|CL38|CL40|CL42|CL46|CL52".Split('|')
+        )
+    };
+
+    foreach (var group in ramFilterGroups)
+    {
+        if (group.Name == "ramBrand")
+{
+    continue;
+}
+        var selectedValues = Context.Request.Query[group.Name].ToArray();
+        var availableOptions = selectedValues.Length > 0
+            ? group.Options.Where(option => selectedValues.Contains(option)).ToArray()
+            : group.Options;
+        var firstOptions = availableOptions.Take(7).ToArray();
+        var moreOptions = availableOptions.Skip(7).ToArray();
+
+        <fieldset class="mt-3">
+            <legend class="form-label">@group.Title</legend>
+
+            @foreach (var option in firstOptions)
+            {
+                <label class="d-block">
+                    <input type="checkbox"
+                           name="@group.Name"
+                           value="@option"
+                           checked="@(selectedValues.Contains(option))"
+                           data-auto-submit />
+                    @option
+                </label>
+            }
+
+            @if (moreOptions.Length > 0)
+            {
+                <details class="catalog-more-options">
+                    <summary>
+                        <span class="show-more">Daha fazlasını gör</span>
+                        <span class="show-less">Daha Az Bilgi Göster</span>
+                    </summary>
+
+                    @foreach (var option in moreOptions)
+                    {
+                        <label class="d-block">
+                            <input type="checkbox"
+                                   name="@group.Name"
+                                   value="@option"
+                                   checked="@(selectedValues.Contains(option))"
+                                   data-auto-submit />
+                            @option
+                        </label>
+                    }
+                </details>
+            }
+        </fieldset>
     }
 }
+
+            @if (Model.Kind == HardwareKind.Ssd)
+            {
+                var ssdFilterGroups = new[]
+                {
+                    (Name: "ssdFeature", Title: "Özellikler", Options: "RGB|Soğutuculu|Oyuncu".Split('|')),
+                    (Name: "ssdCapacity", Title: "Kapasite", Options: "800 GB|120 GB|128 GB|180 GB|240 GB|250 GB|256 GB|400 GB|480 GB|500 GB|512 GB|960 GB|1 TB|1.92 TB|2 TB|3 TB|3.84 TB|4 TB|8 TB".Split('|')),
+                    (Name: "ssdInterface", Title: "Ara Birim", Options: "mSata|PCI-Express 3.0|PCI-Express 4.0|PCI-Express 5.0|SATA|SATA 2.0|SATA 3.0|M.2".Split('|')),
+                    (Name: "ssdReadSpeed", Title: "Okuma Hızı", Options: "450 MB/s|480 MB/s|500 MB/s|510 MB/s|520 MB/s|530 MB/s|535 MB/s|540 MB/s|545 MB/s|550 MB/s|555 MB/s|560 MB/s|570 MB/s|580 MB/s|9500 MB/s|1050 MB/s|1500 MB/s|1600 MB/s|1700 MB/s|1800 MB/s|1900 MB/s|2000 MB/s|2100 MB/s|2200 MB/s|2280 MB/s|2300 MB/s|2400 MB/s|2450 MB/s|2500 MB/s|2600 MB/s|2700 MB/s|2900 MB/s|3000 MB/s|3100 MB/s|3200 MB/s|3300 MB/s|3400 MB/s|3430 MB/s|3450 MB/s|3480 MB/s|3500 MB/s|3600 MB/s|4000 MB/s|4150 MB/s|4500 MB/s|4700 MB/s|4800 MB/s|4850 MB/s|4950 MB/s|5000 MB/s|5200 MB/s|5300 MB/s|5600 MB/s|6000 MB/s|6200 MB/s|6400 MB/s|6600 MB/s|6800 MB/s|6900 MB/s|7000 MB/s|7100 MB/s|7200 MB/s|7250 MB/s|7300 MB/s|7400 MB/s|7415 MB/s|7450 MB/s|7500 MB/s|10000 MB/s|10200 MB/s|10300 MB/s|11000 MB/s|11500 MB/s|11700 MB/s|12000 MB/s|12400 MB/s|13000 MB/s|14000 MB/s|14200 MB/s|14500 MB/s|14700 MB/s|14800 MB/s|14900 MB/s".Split('|').Distinct().ToArray()),
+                    (Name: "ssdWriteSpeed", Title: "Yazma Hızı", Options: "320 MB/s|350 MB/s|400 MB/s|420 MB/s|430 MB/s|435 MB/s|440 MB/s|450 MB/s|460 MB/s|465 MB/s|470 MB/s|480 MB/s|490 MB/s|500 MB/s|510 MB/s|512 MB/s|515 MB/s|520 MB/s|525 MB/s|530 MB/s|540 MB/s|550 MB/s|650 MB/s|800 MB/s|940 MB/s|950 MB/s|1000 MB/s|1025 MB/s|1050 MB/s|1100 MB/s|1150 MB/s|1200 MB/s|1300 MB/s|1350 MB/s|1400 MB/s|13700 MB/s|1500 MB/s|1600 MB/s|1650 MB/s|1700 MB/s|1800 MB/s|1900 MB/s|2000 MB/s|2100 MB/s|2200 MB/s|2250 MB/s|2300 MB/s|2400 MB/s|2500 MB/s|2600 MB/s|2450 MB/s|2700 MB/s|2800 MB/s|2900 MB/s|3000 MB/s|3080 MB/s|3100 MB/s|3200 MB/s|3250 MB/s|3300 MB/s|3600 MB/s|3500 MB/s|3700 MB/s|3900 MB/s|3950 MB/s|4100 MB/s|4000 MB/s|4150 MB/s|4200 MB/s|4300 MB/s|4400 MB/s|4500 MB/s|4700 MB/s|4900 MB/s|5000 MB/s|4800 MB/s|5100 MB/s|5200 MB/s|5500 MB/s|5335 MB/s|5600 MB/s|6000 MB/s|6200 MB/s|5400 MB/s|6300 MB/s|6400 MB/s|6500 MB/s|5800 MB/s|6550 MB/s|6600 MB/s|6100 MB/s|6700 MB/s|6800 MB/s|6350 MB/s|6850 MB/s|6900 MB/s|7000 MB/s|8500 MB/s|9500 MB/s|10000 MB/s|7500 MB/s|11800 MB/s|7900 MB/s|8200 MB/s|8300 MB/s|8400 MB/s|8700 MB/s|9000 MB/s|11000 MB/s|12000 MB/s|13000 MB/s|13300 MB/s|13400 MB/s|14000 MB/s".Split('|').Distinct().ToArray()),
+                    (Name: "ssdCache", Title: "Önbellek Tipi", Options: "DRAM|HMB".Split('|')),
+                    (Name: "ssdDriveInterface", Title: "Sabit Disk Arayüzü", Options: "ATA-4|eSATA|Ethernet 10/100/1000|Ethernet 10Base-T|Katı Hal|PC Kart|PCIE x 16|PCIE x 4|Raid|Seri ATA|Seri ATA-150|Seri ATA-300|Seri ATA-600|Thunderbolt|USB 2.0|USB 2.0/3.0|USB 3.0".Split('|'))
+                };
+
+                foreach (var group in ssdFilterGroups)
+                {
+                    var selectedValues = Context.Request.Query[group.Name].ToArray();
+                    var availableOptions = selectedValues.Length > 0
+                        ? group.Options.Where(option => selectedValues.Contains(option)).ToArray()
+                        : group.Options;
+                    var firstOptions = availableOptions.Take(7).ToArray();
+                    var moreOptions = availableOptions.Skip(7).ToArray();
+
+                    <fieldset class="mt-3">
+                        <legend class="form-label">@group.Title</legend>
+                        @foreach (var option in firstOptions)
+                        {
+                            <label class="d-block">
+                                <input type="checkbox" name="@group.Name" value="@option"
+                                       checked="@(selectedValues.Contains(option))"
+                                       data-auto-submit />
+                            @option
+                            </label>
+                        }
+                        @if (moreOptions.Length > 0)
+                        {
+                            <details class="catalog-more-options">
+                                <summary>
+                                    <span class="show-more">Daha fazlasını gör</span>
+                                    <span class="show-less">Daha Az Bilgi Göster</span>
+                                </summary>
+                                @foreach (var option in moreOptions)
+                                {
+                                    <label class="d-block">
+                                        <input type="checkbox" name="@group.Name" value="@option"
+                                               checked="@(selectedValues.Contains(option))"
+                                               data-auto-submit />
+                                        @option
+                                    </label>
+                                }
+                            </details>
+                        }
+                    </fieldset>
+                }
+            }
+
+            @if (Model.Kind == HardwareKind.Hdd)
+            {
+                var hddFilterGroups = new[]
+                {
+                    (Name: "hddFeature", Title: "Özellikler", Options: "Wi-Fi|Suya Dayanıklı|Darbeye Dayanıklı|Thunderbolt|USB 3.0|USB 3.1|Type-C|Set|SSHD|RGB|RoHS Uyumlu|USB 3.2|Halojen İçermez|USB 2.0|Sarsıntı Sensörü|Klonlama|Vidasız|Led Göstergeli|Kart Okuyucu|RAID Desteği".Split('|')),
+                    (Name: "hddSize", Title: "Boyut", Options: new[] { "2.5\"", "3.5\"" }),
+                    (Name: "hddCapacity", Title: "Kapasite", Options: "320 GB|500 GB|750 GB|1 TB|1.5 TB|2 TB|4 TB|5 TB|6 TB|8 TB|10 TB|12 TB|14 TB|16 TB|18 TB|20 TB|22 TB|24 TB|26 TB|28 TB".Split('|')),
+                    (Name: "hddWriteSpeed", Title: "Yazma Hızı", Options: "1000 MB/s|500 MB/s|156 MB/s|550 MB/s".Split('|')),
+                    (Name: "hddType", Title: "Türü", Options: "USB 3.0|Micro USB|USB to SATA|NVMe|NGFF|IDE|SATA|SATA + IDE".Split('|')),
+                    (Name: "hddReadSpeed", Title: "Okuma Hızı", Options: "100 MB/s|118.5 MB/s|126 MB/s|140 MB/s|145 MB/s|147 MB/s|150 MB/s|153 MB/s|160 MB/s|170 MB/s|175 MB/s|180 MB/s|184 MB/s|185 MB/s|190 MB/s|210 MB/s|214 MB/s|215 MB/s|226 MB/s|234 MB/s|235 MB/s|241 MB/s|245 MB/s|249 MB/s|250 MB/s|261 MB/s|1050 MB/s|550 MB/s".Split('|')),
+                    (Name: "hddInterface", Title: "Ara Birim", Options: "SATA|SATA 2.0|SATA 3.0|SAS".Split('|')),
+                    (Name: "hddRotationSpeed", Title: "Dönüş Hızı", Options: "IntelliPower|5400 RPM|5640 RPM|5700 RPM|5900 RPM|7200 RPM".Split('|')),
+                    (Name: "hddCache", Title: "Önbellek", Options: "8 MB|16 MB|32 MB|64 MB|128 MB|256 MB|512 MB".Split('|')),
+                    (Name: "hddCooling", Title: "Soğutma Desteği Seçeneği", Options: "Fanlı|Fansız".Split('|'))
+                };
+
+                foreach (var group in hddFilterGroups)
+                {
+                    var selectedValues = Context.Request.Query[group.Name].ToArray();
+                    var visibleOptions = selectedValues.Length > 0
+                        ? group.Options.Where(option => selectedValues.Contains(option)).ToArray()
+                        : group.Options;
+                    var firstOptions = visibleOptions.Take(7).ToArray();
+                    var moreOptions = visibleOptions.Skip(7).ToArray();
+
+                    <fieldset class="mt-3">
+                        <legend class="form-label">@group.Title</legend>
+                        @foreach (var option in firstOptions)
+                        {
+                            <label class="d-block">
+                                <input type="checkbox" name="@group.Name" value="@option"
+                                       checked="@(selectedValues.Contains(option))"
+                                       data-auto-submit />
+                                @option
+                            </label>
+                        }
+                        @if (moreOptions.Length > 0)
+                        {
+                            <details class="catalog-more-options" open="@(moreOptions.Any(selectedValues.Contains))">
+                                <summary>
+                                    <span class="show-more">Daha fazlasını gör</span>
+                                    <span class="show-less">Daha Az Bilgi Göster</span>
+                                </summary>
+                                @foreach (var option in moreOptions)
+                                {
+                                    <label class="d-block">
+                                        <input type="checkbox" name="@group.Name" value="@option"
+                                               checked="@(selectedValues.Contains(option))"
+                                               data-auto-submit />
+                                        @option
+                                    </label>
+                                }
+                            </details>
+                        }
+                    </fieldset>
+                }
+            }
+
+            @if (Model.Kind == HardwareKind.Usb)
+            {
+                var usbFilterGroups = new[]
+                {
+                    (Name: "usbFeature", Title: "Özellikler", Options: "Bluetooth|Mini|Şifreli|Parmak İzi Korumalı|Aux|Suya Dayanıklı|Anahtarlık Deliği|Çift Taraflı|Metal Kaplama|SD|Micro SD|OTG Giriş|Hızlı Şarj|Güneş Enerjili|Radyo|Dokunmatik".Split('|')),
+                    (Name: "usbCapacity", Title: "Kapasite", Options: "4 GB|8 GB|16 GB|32 GB|64 GB|128 GB|256 GB|512 GB|1 TB|2 TB".Split('|')),
+                    (Name: "usbConnectionType", Title: "Bağlantı Tipi", Options: "USB 2.0|USB 3.0|USB 3.1|USB 3.2|Type-C|USB 3.2/Lightning|USB 3.0/Micro USB|USB 3.0/Lightning|USB 3.0/Type-C|USB 3.1/Type-C|USB 3.2/Type-C|USB 3.1/Lightning".Split('|')),
+                    (Name: "usbWriteSpeed", Title: "Yazma Hızı", Options: "3 MB/s|10 MB/s|15 MB/s|30 MB/s|75 MB/s|100 MB/s|115 MB/s|200 MB/s|380 MB/s|900 MB/s".Split('|')),
+                    (Name: "usbReadSpeed", Title: "Okuma Hızı", Options: "10 MB/s|15 MB/s|25 MB/s|30 MB/s|70 MB/s|80 MB/s|90 MB/s|100 MB/s|130 MB/s|145 MB/s|150 MB/s|180 MB/s|250 MB/s|300 MB/s|420 MB/s|1000 MB/s".Split('|'))
+                };
+
+                foreach (var group in usbFilterGroups)
+                {
+                    var selectedValues = Context.Request.Query[group.Name].ToArray();
+                    var visibleOptions = selectedValues.Length > 0
+                        ? group.Options.Where(option => selectedValues.Contains(option)).ToArray()
+                        : group.Options;
+                    var firstOptions = visibleOptions.Take(7).ToArray();
+                    var moreOptions = visibleOptions.Skip(7).ToArray();
+
+                    <fieldset class="mt-3">
+                        <legend class="form-label">@group.Title</legend>
+                        @foreach (var option in firstOptions)
+                        {
+                            <label class="d-block">
+                                <input type="checkbox" name="@group.Name" value="@option"
+                                       checked="@(selectedValues.Contains(option))"
+                                       data-auto-submit />
+                                @option
+                            </label>
+                        }
+                        @if (moreOptions.Length > 0)
+                        {
+                            <details class="catalog-more-options" open="@(moreOptions.Any(selectedValues.Contains))">
+                                <summary>
+                                    <span class="show-more">Daha fazlasını gör</span>
+                                    <span class="show-less">Daha Az Bilgi Göster</span>
+                                </summary>
+                                @foreach (var option in moreOptions)
+                                {
+                                    <label class="d-block">
+                                        <input type="checkbox" name="@group.Name" value="@option"
+                                               checked="@(selectedValues.Contains(option))"
+                                               data-auto-submit />
+                                        @option
+                                    </label>
+                                }
+                            </details>
+                        }
+                    </fieldset>
+                }
+            }
+
+            </div>
+       </aside>
+        
+
+    <section class="col-lg-9">
+    <label class="form-label" for="query">@L["FindHardware"]</label>
+            <div class="input-group mb-4">
+        <input type="search"
+               id="query"
+               name="q"
+               class="form-control"
+               maxlength="100"
+               value="@Model.Query"
+               placeholder="@L["SearchPlaceholder"]" />
+        <button class="btn btn-primary" type="submit">@L["Search"]</button>
+            </div>
+        <partial name="_CatalogNotice" model="Model.Catalog.Availability" />
+
+        @if (Model.Catalog.Items.Count == 0)
+        {
+            @if (Model.Catalog.Availability == CatalogAvailability.Available)
+            {
+                <div class="panel mb-5">
+                    <h2 class="h5">@L["NoCatalogResults"]</h2>
+                    <p class="muted mb-0">@L["TryCatalogFilters"]</p>
+                </div>
+            }
+            else
+            {
+                <partial name="_EmptyState" />
+            }
+        }
+        else
+        {
+
+            <div class="row g-3 mb-5">
+                @foreach (var item in Model.Catalog.Items)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <article class="panel hardware-card">
+                            <span class="category-icon">
+                                <i class="bi @(Model.Kind == HardwareKind.Cpu
+                                                                    ? "bi-cpu"
+                                                                    : Model.Kind == HardwareKind.Gpu
+                                                                        ? "bi-gpu-card"
+                                                                        : Model.Kind == HardwareKind.Ram
+                                                                            ? "bi-memory"
+                                                                            : Model.Kind == HardwareKind.Hdd
+                                                                                ? "bi-device-hdd"
+                                                                                : Model.Kind == HardwareKind.Usb
+                                                                                    ? "bi-usb-drive"
+                                                                                    : "bi-device-ssd")"
+                                   aria-hidden="true"></i>
+                            </span>
+
+                            <h2 class="h5 mt-3">@item.Name</h2>
+
+                            @if (item.Benchmark is { } benchmark)
+                            {
+                                <p class="small mb-1">
+                                    @L["SourceScore"]:
+                                    <strong>@benchmark.Value.ToString("N2")</strong>
+                                    @benchmark.Unit
+                                </p>
+                                <p class="muted small">
+@L["Rank"]: @(benchmark.Rank?.ToString()
+                                        ?? L["NotAvailable"])
+·
+@L["Samples"]: @(benchmark.Samples?.ToString("N0")
+                                        ?? L["NotAvailable"])
+                                </p>
+                                <span class="muted small d-block">
+                                    @benchmark.SourceName
+                                </span>
+
+                                @if (Uri.TryCreate(
+                                    benchmark.SourceUrl,
+                                    UriKind.Absolute,
+                                    out var sourceUrl)
+                                    && sourceUrl.Scheme == "https")
+                                {
+                                    <a href="@sourceUrl.AbsoluteUri"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="small">
+                                        @L["ViewSource"]
+                                    </a>
+                                }
+                            }
+
+                            <div class="hardware-card-actions">
+                                <a asp-route="detail"
+                                   asp-route-culture="@culture"
+                                   asp-route-kind="@kind"
+                                   asp-route-slug="@item.Slug"
+                                   class="card-link">
+                                    @L["ViewDetails"]
+                                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                </a>
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-compare-add
+                                        data-id="@item.Id"
+                                        data-slug="@item.Slug"
+                                        data-name="@item.Name"
+                                        data-kind="@kind"
+                                        aria-pressed="false">
+                                    @L["Compare"]
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+
+            @if (Model.Catalog.TotalPages > 1)
+            {
+                <nav aria-label="@L["Pagination"]"
+                     class="d-flex align-items-center justify-content-between mb-5">
+                    @if (Model.Catalog.Page > 1)
+                    {
+                        <a class="btn btn-outline-secondary"
+                           asp-route="catalog"
+                           asp-route-culture="@culture"
+                           asp-route-kind="@kind"
+                           asp-route-q="@request.Search"
+                           asp-route-brandIds="@request.BrandIds"
+                           asp-route-sort="@request.Sort"
+                           asp-route-pageSize="@Model.Catalog.PageSize"
+                           asp-route-page="@(Model.Catalog.Page - 1)">
+                            @L["PreviousPage"]
+                        </a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+
+                    <span class="muted small" aria-live="polite">
+                        @L["CatalogPageNumber",
+                            Model.Catalog.Page,
+                            Model.Catalog.TotalPages]
+                    </span>
+
+                    @if (Model.Catalog.Page < Model.Catalog.TotalPages)
+                    {
+                        <a class="btn btn-outline-secondary"
+                           asp-route="catalog"
+                           asp-route-culture="@culture"
+                           asp-route-kind="@kind"
+                           asp-route-q="@request.Search"
+                           asp-route-brandIds="@request.BrandIds"
+                           asp-route-sort="@request.Sort"
+                           asp-route-pageSize="@Model.Catalog.PageSize"
+                           asp-route-page="@(Model.Catalog.Page + 1)">
+                            @L["NextPage"]
+                        </a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                </nav>
+            }
+        }
+    </section>
+</div>
+</form>

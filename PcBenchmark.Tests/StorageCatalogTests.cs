@@ -67,7 +67,10 @@ public sealed class StorageCatalogTests
         if (sort == "score-asc") Assert.Equal(values.Order(), values);
         if (sort == "rank") Assert.Equal(Enumerable.Range(1, 8), whole.Items.Select(h => h.Benchmark!.Rank!.Value));
         var alpha = Assert.Single(first.Brands!, b => b.Name == "Alpha");
-        Assert.Equal(4, (await catalog.SearchPageAsync(kind, new("ALPHA", BrandId: alpha.Id), default)).TotalCount);
+        Assert.Equal(4, (await catalog.SearchPageAsync(
+    kind,
+    new("ALPHA", BrandIds: [alpha.Id]),
+    default)).TotalCount);
         Assert.Equal(0, (await catalog.SearchPageAsync(kind, new("' OR 1=1--"), default)).TotalCount);
         Assert.Empty(scope.ServiceProvider.GetRequiredService<PcBenchmarkDbContext>().ChangeTracker.Entries());
     }

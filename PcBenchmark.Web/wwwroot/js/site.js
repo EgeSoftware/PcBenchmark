@@ -32,4 +32,9 @@
         form.classList.remove('is-loading');
         form.removeAttribute('aria-busy');
     }));
+    document.querySelectorAll('[data-auto-submit]').forEach(control => {
+    control.addEventListener('change', () => {
+        control.form?.requestSubmit();
+    });
+});
 })();

@@ -12,14 +12,25 @@ public sealed class HardwareController(IHardwareCatalog catalog, SeoService seo,
 {
     private string Culture => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     [HttpGet("{culture:regex(^tr$|^en$)}/hardware/{kind:regex(^cpu$|^gpu$|^ram$|^ssd$|^hdd$|^usb$)}", Name = "catalog")]
-    public async Task<IActionResult> Catalog(string kind, string? q, CancellationToken cancellationToken,
-        int page = 1, int pageSize = 24, int? brandId = null, string sort = "az")
+    public async Task<IActionResult> Catalog(string kind, string? q, CancellationToken cancellationToken, string[]? clockRanges = null,
+        int page = 1, int pageSize = 24, int[]? brandIds = null, int[]? coreCounts = null, string[]? sockets = null, string sort = "az")
     {
         sort = sort?.ToLowerInvariant() ?? "az";
-        if (!ModelState.IsValid || page < 1 || pageSize is < 1 or > 100 || brandId <= 0 || !CatalogSort.IsValid(sort))
+        if (!ModelState.IsValid || page < 1 || pageSize is < 1 or > 100 || brandIds?.Any(id => id <= 0) == true || !CatalogSort.IsValid(sort))
             return BadRequest(l["InvalidCatalogFilters"].Value);
         var type = Enum.Parse<HardwareKind>(kind, true);
-        var request = new CatalogQuery(q, page, pageSize, brandId, sort).Normalize();
+        var nameFilters = Request.Query
+            .Where(parameter => CatalogQuery.ValidNameFilterKeys.Contains(parameter.Key))
+            .ToDictionary(
+                parameter => parameter.Key,
+                parameter => (IReadOnlyCollection<string>)parameter.Value
+                    .Where(value => !string.IsNullOrWhiteSpace(value))
+                    .Select(value => value!)
+                    .ToArray(),
+                StringComparer.OrdinalIgnoreCase);
+        var request = new CatalogQuery(
+            q, page, pageSize, brandIds, sort, coreCounts, sockets, clockRanges, nameFilters)
+            .Normalize();
         ViewData["Seo"] = seo.Create(l["CatalogTitle", kind.ToUpperInvariant()], l["CategoryCatalogDescription", kind.ToUpperInvariant()], Request.Path, false,
             [new(l["Home"], $"/{Culture}"), new(kind.ToUpperInvariant(), null)]);
         return View(new CatalogView(type, request.Search, await catalog.SearchPageAsync(type, request, cancellationToken), request));
@@ -62,9 +73,15 @@ public sealed class HardwareController(IHardwareCatalog catalog, SeoService seo,
         ViewData["Seo"] = seo.Create(l["DetailTitle", name], description ?? l["DetailDescription", name], Request.Path,
             HardwareContent.HasIndexableContent(h),
             [new(l["Home"], $"/{Culture}"), new(kind.ToUpperInvariant(), $"/{Culture}/hardware/{kind}"), new(name, null)],
-            new Dictionary<string, object?> { ["@context"] = "https://schema.org", ["@type"] = "Product", ["name"] = name,
-                ["brand"] = new { name = h.Brand.Name }, ["manufacturer"] = h.Manufacturer == null ? null : new { name = h.Manufacturer.Name },
-                ["url"] = seo.Absolute(Request.Path) });
+            new Dictionary<string, object?>
+            {
+                ["@context"] = "https://schema.org",
+                ["@type"] = "Product",
+                ["name"] = name,
+                ["brand"] = new { name = h.Brand.Name },
+                ["manufacturer"] = h.Manufacturer == null ? null : new { name = h.Manufacturer.Name },
+                ["url"] = seo.Absolute(Request.Path)
+            });
         var alternatives = await catalog.SearchAsync(type, null, null, cancellationToken);
         return View(new DetailPage(h, alternatives.Items.Where(x => x.Id != h.Id).Take(6).ToList()));
     }
